@@ -272,7 +272,7 @@ const_color_cursor=21     #discard_for_all
 		var__rgb_cur_gb=${var__rgb_cur_color#*;}
 		var__rgb_cur_g=${var__rgb_cur_gb%%;*}
 		var__rgb_cur_b=${var__rgb_cur_gb##*;}
-		var__hex_cursor_color=$(printf "%.2x%.2x%.2x" "$var__rgb_cur_r" "$var__rgb_cur_g" "$var__rgb_cur_b")
+		var__hex_cursor_color=$(printf %.2x%.2x%.2x "$var__rgb_cur_r" "$var__rgb_cur_g" "$var__rgb_cur_b")
 	}
 	_monorail_textgradient() {
 		var__prompt_text_lut=("$@")
@@ -546,7 +546,7 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 			fi
 			[[ $glob__has_suffix ]] && glob__suffix
 			sleep 0.2 && {
-				[[ $glob__nostyling ]] || { [[ -s $glob__delayed_title ]] || printf $'\e]0;'"$var__title"$'\a' >/dev/tty; }
+				[[ $glob__nostyling ]] || { [[ -s $glob__delayed_title ]] || printf "\e]0;$var__title\a" >/dev/tty; }
 			} &
 		) >&- 2>&-
 	}

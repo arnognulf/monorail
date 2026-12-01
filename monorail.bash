@@ -190,7 +190,7 @@ D=${w%%;*}
 E=${w#*;}
 F=${E%%;*}
 G=${E##*;}
-r=$(printf "%.2x%.2x%.2x" "$D" "$F" "$G")
+r=$(printf %.2x%.2x%.2x "$D" "$F" "$G")
 }
 _monorail_textgradient(){
 t=("$@")
@@ -416,7 +416,7 @@ R+=" in ${PWD##*/}"
 fi
 [[ $_mr_b ]]&&_mr_c
 sleep 0.2&&{
-[[ $_mr_G ]]||{ [[ -s $_mr_l ]]||printf $'\e]0;'"$R"$'\a' >/dev/tty;}
+[[ $_mr_G ]]||{ [[ -s $_mr_l ]]||printf "\e]0;$R\a" >/dev/tty;}
 }&) >& \
 - 2>&-
 }
