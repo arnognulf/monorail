@@ -1,7 +1,7 @@
 {
 [[ $MONORAIL_DIR ]]||MONORAIL_DIR=$HOME/.local/share/monorail
 [[ $HOSTNAME ]]||HOSTNAME=$(hostname)
-[[ $XDG_RUNTIME_DIR ]]||XDG_RUNTIME_DIR=$(mktemp)
+[[ $XDG_RUNTIME_DIR ]]||XDG_RUNTIME_DIR=$(mktemp -d)
 if [[ $CRAFT_STATE_DIR ]];then
 _mr_hostname=snapcraft
 _mr_b=1
@@ -75,11 +75,13 @@ _mr_s=$SECONDS
 _mr_J+=" in ${PWD##*/} at $(LC_MESSAGES=C LC_ALL=C date +%H:%M)"
 p=$'\e]0;'$_mr_J$'\a'
 [[ $_mr_b ]]&&_mr_c
-_mr_l=$XDG_RUNTIME_DIR/mr$RANDOM
+_mr_l=$XDG_RUNTIME_DIR/mr$RANDOM-$SECONDS
 ({
 sleep 0.2&&{
 [[ $_mr_G ]]||{ [[ -f $_mr_l ]]||printf "$p" >/dev/tty;}
-/bin/rm -f "$_mr_l"
+sleep 1&&for var__delayed_title in $XDG_RUNTIME_DIR/mr*;do
+[[ ${var__delayed_title#*-} -lt ${_mr_l#*-} ]]&&/bin/rm -f "$var__delayed_title"
+done
 }
 }&)
 {
@@ -147,8 +149,8 @@ V=$((T/60))
 W=$((T%60))
 printf "\n\aCommand took "
 X=
-[[ $U -gt 0 ]]&&X="${U}h "
-[[ $V -gt 0 ]]&&X+="${V}m "
+[[ $U -gt 0 ]]&&X=$U"h "
+[[ $V -gt 0 ]]&&X+=$V"m "
 X+="${W}s, finished at "$(LC_MESSAGES=C LC_ALL=C date +%H:%M).
 echo "$X"
 (exec notify-send -a "Completed $_mr_i" -i terminal "$_mr_i" "Command took $X"&)
@@ -277,10 +279,9 @@ case $PWD in
 "$HOME")z="~";;
 *)z="${NAME-$z}"
 esac
-local b=" $z$_mr_p "
+local b=" $z$_mr_p " d=()
 b=${b//\.\.\./$'\xe2\x80\xa6'}
 [[ ${#b} -gt $((COLUMNS/3)) ]]&&b=$' \xe2\x80\xa6'"${b:$((${#b}-$((COLUMNS/3))))}"
-local d=()
 for ((i=0; i<${#b}; i++));do
 d[i]=${b[i]}
 done
@@ -470,8 +471,7 @@ else
 case $TERM in
 xterm-color|xterm-16color)MONORAIL_COMPAT=1
 ;;
-linux|kmscon|foot|st-256color|rio|alacritty|mlterm)
-;;
+linux|kmscon|foot|st-256color|rio|alacritty|mlterm);;
 xterm*|rxvt*)[[ $TERM =~ "rxvt"* ]]&&MONORAIL_NOBAR=1
 printf "\e[?25l\e[?7l\e[${COLUMNS}C\e]0; \a\r\e[K" >/dev/tty 2>&-
 [[ $TERM == xterm-ghostty ]]&&unalias ssh 2>/dev/null

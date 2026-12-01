@@ -33,7 +33,7 @@ const_color_cursor=21     #discard_for_all
 	# for XDG compliance, the user may set MONORAIL_DIR=$XDG_LOCAL_SHARE/monorail and MONORAIL_CONFIG=$XDG_CONFIG_HOME/monorail
 	[[ $MONORAIL_DIR ]] || MONORAIL_DIR=$HOME/.local/share/monorail
 	[[ $HOSTNAME ]] || HOSTNAME=$(hostname)
-	[[ $XDG_RUNTIME_DIR ]] || XDG_RUNTIME_DIR=$(mktemp)
+	[[ $XDG_RUNTIME_DIR ]] || XDG_RUNTIME_DIR=$(mktemp -d)
 	if [[ $CRAFT_STATE_DIR ]]; then
 		_mr_hostname=snapcraft
 		glob__has_suffix=1
@@ -198,14 +198,16 @@ const_color_cursor=21     #discard_for_all
 			glob__title+=" in ${PWD##*/} at $(LC_MESSAGES=C LC_ALL=C date +%H:%M)"
 			var__monorail_title_formatted=$'\e]0;'$glob__title$'\a'
 			[[ $glob__has_suffix ]] && glob__suffix
-			glob__delayed_title=$XDG_RUNTIME_DIR/mr$RANDOM
+			glob__delayed_title=$XDG_RUNTIME_DIR/mr$RANDOM-$SECONDS
 			# shellcheck disable=SC2059 # keep printf compact
 			(
 				{
 
 					sleep 0.2 && {
 						[[ $glob__nostyling ]] || { [[ -f $glob__delayed_title ]] || printf "$var__monorail_title_formatted" >/dev/tty; }
-						/bin/rm -f "$glob__delayed_title"
+						sleep 1 && for var__delayed_title in $XDG_RUNTIME_DIR/mr*; do
+							[[ ${var__delayed_title#*-} -lt ${glob__delayed_title#*-} ]] && /bin/rm -f "$var__delayed_title"
+						done
 					}
 				} &
 			)
@@ -232,7 +234,7 @@ const_color_cursor=21     #discard_for_all
 		done                                                    #keep_for_bash
 		i=0                                                     #keep_for_bash
 		[[ $var__prompt_text_lut ]] || var__prompt_text_lut="255;255;255"
-		while [[ $i -lt ${var__monorail_text_array_len} ]]; do                                                                                                                                                          #keep_for_bash
+		while [[ $i -lt $var__monorail_text_array_len ]]; do                                                                                                                                                            #keep_for_bash
 			j=$((1 + $# * i / $((COLUMNS + 1))))                                                                                                                                                                           #keep_for_bash
 			var__monorail_text_formatted+="@PROMPT_PREHIDE@"$'\e[48;2;'${!j}m$'\e'"[38;2;${var__prompt_text_lut[$((${#var__prompt_text_lut[*]} * i / $((COLUMNS + 1))))]}m@PROMPT_POSTHIDE@${var__monorail_text_array[i]}" #keep_for_bash
 			i=$((i + 1))                                                                                                                                                                                                   #keep_for_bash
@@ -248,7 +250,7 @@ const_color_cursor=21     #discard_for_all
 			i=$((i + 1))                                                                                                                                                                                                                                                                    #keep_for_zsh
 		done                                                                                                                                                                                                                                                                             #keep_for_zsh
 		i=0                                                                                                                                                                                                                                                                              #keep_for_zsh
-		while [[ $i -lt ${var__monorail_text_array_len} ]]; do                                                                                                                                                                                                                           #keep_for_zsh
+		while [[ $i -lt $var__monorail_text_array_len ]]; do                                                                                                                                                                                                                             #keep_for_zsh
 			var__monorail_text_formatted+="@PROMPT_PREHIDE@"$'\e[48;2;'${var__prompt_lut[$((${#var__prompt_lut[*]} * i / $((COLUMNS + 1))))]}m$'\e[38;2;'${var__prompt_text_lut[$((${#var__prompt_text_lut[*]} * i / $((COLUMNS + 1))))]}m"@PROMPT_POSTHIDE@${var__monorail_text_array[i]}" #keep_for_zsh
 			i=$((i + 1))                                                                                                                                                                                                                                                                    #keep_for_zsh
 		done                                                                                                                                                                                                                                                                             #keep_for_zsh
@@ -306,8 +308,8 @@ const_color_cursor=21     #discard_for_all
 					var__duration_s=$((var__seconds_m % 60))
 					printf "\n\aCommand took "
 					var__duration=
-					[[ $var__duration_h -gt 0 ]] && var__duration="${var__duration_h}h "
-					[[ $var__duration_m -gt 0 ]] && var__duration+="${var__duration_m}m "
+					[[ $var__duration_h -gt 0 ]] && var__duration=$var__duration_h"h "
+					[[ $var__duration_m -gt 0 ]] && var__duration+=$var__duration_m"m "
 					var__duration+="${var__duration_s}s, finished at "$(LC_MESSAGES=C LC_ALL=C date +%H:%M).
 					echo "$var__duration"
 					(exec notify-send -a "Completed $glob__timer_cmd" -i terminal "$glob__timer_cmd" "Command took $var__duration" &)
@@ -450,11 +452,10 @@ const_color_cursor=21     #discard_for_all
 			"$HOME") var__pwd_basename="~" ;;
 			*) var__pwd_basename="${NAME-$var__pwd_basename}" ;;
 			esac
-			local var__monorail_text=" $var__pwd_basename$glob__git_ps1 "
+			local var__monorail_text=" $var__pwd_basename$glob__git_ps1 " var__monorail_text_array=()
 			var__monorail_text=${var__monorail_text//\.\.\./$'\xe2\x80\xa6'}
 			# frequently, the last of the text is the most relevant, cut beginning if too long path
 			[[ ${#var__monorail_text} -gt $((COLUMNS / 3)) ]] && var__monorail_text=$' \xe2\x80\xa6'"${var__monorail_text:$((${#var__monorail_text} - $((COLUMNS / 3))))}"
-			local var__monorail_text_array=()
 			for ((i = 0; i < ${#var__monorail_text}; i++)); do #keep_for_zsh
 				#keep_for_zsh
 				var__monorail_text_array[i]=${var__monorail_text[i]} #keep_for_zsh
@@ -709,8 +710,7 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 		xterm-color | xterm-16color)
 			MONORAIL_COMPAT=1
 			;;
-		linux | kmscon | foot | st-256color | rio | alacritty | mlterm)
-			;;
+		linux | kmscon | foot | st-256color | rio | alacritty | mlterm) ;;
 		xterm* | rxvt*)
 			[[ $TERM =~ "rxvt"* ]] && MONORAIL_NOBAR=1
 			printf "\e[?25l\e[?7l\e[${COLUMNS}C\e]0; \a\r\e[K" >/dev/tty 2>&-
