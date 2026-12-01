@@ -116,6 +116,8 @@ cat "$SRC" |
 		-e 's/var__duration_m/V/g' \
 		-e 's/var__duration_s/W/g' \
 		-e 's/var__duration/X/g' \
+		-e 's/var__first_arg/Y/g' \
+		-e 's/var__first_non_option/Z/g' \
 		>"${TEMP_BASH}"
 shfmt -mn "${TEMP_BASH}" >monorail.bash || exit 42
 
@@ -232,6 +234,8 @@ cat "$SRC" |
 		-e 's/var__duration_m/V/g' \
 		-e 's/var__duration_s/W/g' \
 		-e 's/var__duration/X/g' \
+		-e 's/var__first_arg/Y/g' \
+		-e 's/var__first_non_option/Z/g' \
 		>"${TEMP_ZSH}"
 shfmt -mn "${TEMP_ZSH}" >monorail.zsh || exit 42
 
