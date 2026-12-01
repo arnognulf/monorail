@@ -2,32 +2,15 @@
 [[ $MONORAIL_DIR ]]||MONORAIL_DIR=$HOME/.local/share/monorail
 [[ $HOSTNAME ]]||HOSTNAME=$(hostname)
 [[ $XDG_RUNTIME_DIR ]]||XDG_RUNTIME_DIR=$(mktemp -d)
-if [[ $CRAFT_STATE_DIR ]];then
-_mr_hostname=snapcraft
-_mr_b=1
-_mr_c(){
-_mr_J="$_mr_J on $_mr_hostname"
-}
-elif [[ $SSH_CLIENT ]]||[[ $TMUX ]];then
-_mr_b=1
-_mr_c(){
-_mr_J="$_mr_J on $_mr_hostname"
-}
 _mr_hostname=${HOSTNAME%%.*}
-elif [[ -e /.dockerenv ]];then
-_mr_hostname=docker
+if [[ $CRAFT_STATE_DIR$TMUX$SSH_CLIENT ]]||[[ -e /.dockerenv ]]||[[ -e /run/containerenv ]];then
+[[ $CRAFT_STATE_DIR ]]&&_mr_hostname=snapcraft
+[[ -e /.dockerenv ]]&&_mr_hostname=docker
+[[ -e /run/containerenv ]]&&_mr_hostname=podman
 _mr_b=1
 _mr_c(){
 _mr_J="$_mr_J on $_mr_hostname"
 }
-elif [[ -e /run/containerenv ]];then
-_mr_b=1
-_mr_hostname=podman
-_mr_c(){
-_mr_J="$_mr_J on $_mr_hostname"
-}
-else
-_mr_hostname=${HOSTNAME%%.*}
 fi
 setopt KSH_ARRAYS
 setopt prompt_subst
@@ -79,7 +62,7 @@ _mr_l=$XDG_RUNTIME_DIR/mr$RANDOM-$SECONDS
 ({
 sleep 0.2&&{
 [[ $_mr_G ]]||{ [[ -f $_mr_l ]]||printf "$p" >/dev/tty;}
-sleep 1&&for var__delayed_title in $XDG_RUNTIME_DIR/mr*;do
+sleep 1&&for var__delayed_title in "$XDG_RUNTIME_DIR"/mr*;do
 [[ ${var__delayed_title#*-} -lt ${_mr_l#*-} ]]&&/bin/rm -f "$var__delayed_title"
 done
 }

@@ -34,32 +34,15 @@ const_color_cursor=21     #discard_for_all
 	[[ $MONORAIL_DIR ]] || MONORAIL_DIR=$HOME/.local/share/monorail
 	[[ $HOSTNAME ]] || HOSTNAME=$(hostname)
 	[[ $XDG_RUNTIME_DIR ]] || XDG_RUNTIME_DIR=$(mktemp -d)
-	if [[ $CRAFT_STATE_DIR ]]; then
-		_mr_hostname=snapcraft
+	_mr_hostname=${HOSTNAME%%.*}
+	if [[ $CRAFT_STATE_DIR$TMUX$SSH_CLIENT ]] || [[ -e /.dockerenv ]] || [[ -e /run/containerenv ]]; then
+		[[ $CRAFT_STATE_DIR ]] && _mr_hostname=snapcraft
+		[[ -e /.dockerenv ]] && _mr_hostname=docker
+		[[ -e /run/containerenv ]] && _mr_hostname=podman
 		glob__has_suffix=1
 		glob__suffix() {
 			glob__title="$glob__title on $_mr_hostname"
 		}
-	elif [[ $SSH_CLIENT ]] || [[ $TMUX ]]; then
-		glob__has_suffix=1
-		glob__suffix() {
-			glob__title="$glob__title on $_mr_hostname"
-		}
-		_mr_hostname=${HOSTNAME%%.*}
-	elif [[ -e /.dockerenv ]]; then
-		_mr_hostname=docker
-		glob__has_suffix=1
-		glob__suffix() {
-			glob__title="$glob__title on $_mr_hostname"
-		}
-	elif [[ -e /run/containerenv ]]; then
-		glob__has_suffix=1
-		_mr_hostname=podman
-		glob__suffix() {
-			glob__title="$glob__title on $_mr_hostname"
-		}
-	else
-		_mr_hostname=${HOSTNAME%%.*}
 	fi
 	setopt KSH_ARRAYS              #keep_for_zsh
 	setopt prompt_subst            #keep_for_zsh
@@ -205,7 +188,7 @@ const_color_cursor=21     #discard_for_all
 
 					sleep 0.2 && {
 						[[ $glob__nostyling ]] || { [[ -f $glob__delayed_title ]] || printf "$var__monorail_title_formatted" >/dev/tty; }
-						sleep 1 && for var__delayed_title in $XDG_RUNTIME_DIR/mr*; do
+						sleep 1 && for var__delayed_title in "$XDG_RUNTIME_DIR"/mr*; do
 							[[ ${var__delayed_title#*-} -lt ${glob__delayed_title#*-} ]] && /bin/rm -f "$var__delayed_title"
 						done
 					}
