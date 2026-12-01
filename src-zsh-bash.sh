@@ -310,7 +310,7 @@ const_color_cursor=21     #discard_for_all
 					var__duration=
 					[[ $var__duration_h -gt 0 ]] && var__duration=$var__duration_h"h "
 					[[ $var__duration_m -gt 0 ]] && var__duration+=$var__duration_m"m "
-					var__duration+="${var__duration_s}s, finished at "$(LC_MESSAGES=C LC_ALL=C date +%H:%M).
+					var__duration+=$var__duration_s"s, finished at "$(LC_MESSAGES=C LC_ALL=C date +%H:%M).
 					echo "$var__duration"
 					(exec notify-send -a "Completed $glob__timer_cmd" -i terminal "$glob__timer_cmd" "Command took $var__duration" &)
 					(exec mplayer -quiet /usr/share/sounds/gnome/default/alerts/glass.ogg >&- &)
@@ -558,25 +558,25 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 		local var__icon="$1"
 		shift
 		if [[ -z ${FUNCNAME[1]} ]] || [[ ${FUNCNAME[1]} = "_NO_MEASURE" ]]; then
-			local FIRST_ARG="$1"
+			local var__first_arg="$1"
 			(
-				case $FIRST_ARG in
+				case $var__first_arg in
 				_*) shift ;;
 				esac
-				FIRST_ARG="$1"
-				FIRST_NON_OPTION="$2"
-				while [[ ${FIRST_NON_OPTION:0:1} = '-' ]] || [ "${FIRST_NON_OPTION:0:1}" = '_' ] || [ "$FIRST_NON_OPTION" = '.' ]; do
-					if [ "$FIRST_NON_OPTION" = '-u' ]; then
+				var__first_arg="$1"
+				var__first_non_option="$2"
+				while [[ ${var__first_non_option:0:1} = '-' ]] || [ "${var__first_non_option:0:1}" = '_' ] || [ "$var__first_non_option" = '.' ]; do
+					if [ "$var__first_non_option" = '-u' ]; then
 						shift 2
 					else
 						shift
 					fi
-					FIRST_NON_OPTION="$2"
+					var__first_non_option="$2"
 				done
-				[[ $var__icon ]] && if [[ -z "$FIRST_NON_OPTION" ]]; then
-					_TITLE "${glob__icon_override-${var__icon}}  ${FIRST_ARG##*/}"
+				[[ $var__icon ]] && if [[ ! $var__first_non_option ]]; then
+					_TITLE "${glob__icon_override-${var__icon}}  ${var__first_arg##*/}"
 				else
-					_TITLE "${glob__icon_override-${var__icon}}  ${FIRST_NON_OPTION##*/}"
+					_TITLE "${glob__icon_override-${var__icon}}  ${var__first_non_option##*/}"
 				fi
 				( #discard_for_all
 					:            #discard_for_all
