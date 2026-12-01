@@ -615,7 +615,7 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 	# shellcheck disable=SC2329
 	_monorail_icon() {
 		# I'd prefer to use associative arrays here. but for unknown reasons, it does not work as of bash 5.3.9(1)-release
-		case "$2" in
+		case $2 in
 		home)
 			glob__icons[const_home]=$1 #keep_for_zsh
 			glob__icons=$1             #keep_for_bash

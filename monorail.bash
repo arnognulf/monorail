@@ -465,7 +465,7 @@ fi >/dev/null 2>&-
 _LOW_PRIO "$@"
 }
 _monorail_icon(){
-case "$2" in
+case $2 in
 home)_mr_f=$1
 ;;
 ssh)_mr_f[1]=$1;;
