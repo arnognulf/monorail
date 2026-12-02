@@ -3,7 +3,7 @@
 [[ $HOSTNAME ]]||HOSTNAME=$(hostname)
 [[ $XDG_RUNTIME_DIR ]]||XDG_RUNTIME_DIR=$(mktemp -d)
 _mr_hostname=${HOSTNAME%%.*}
-if [[ $CRAFT_STATE_DIR$TMUX$SSH_CLIENT ]]||[[ -e /.dockerenv ]]||[[ -e /run/containerenv ]];then
+if [[ $CRAFT_STATE_DIR$TMUX$SSH_CLIENT || -e /.dockerenv || -e /run/containerenv ]];then
 [[ $CRAFT_STATE_DIR ]]&&_mr_hostname=snapcraft
 [[ -e /.dockerenv ]]&&_mr_hostname=docker
 [[ -e /run/containerenv ]]&&_mr_hostname=podman
@@ -290,7 +290,7 @@ fi
 _mr_e=()
 local i=0 v="" p="" r c=
 . "$MONORAIL_CONFIG/colors-$_mr_hostname".conf
-if [[ -z $c ]]||[[ $TERM == linux ]];then
+if [[ -z $c || $TERM == linux ]];then
 v=$'\e[0m'
 while [[ $i -lt $COLUMNS ]];do
 v+=_
@@ -334,15 +334,15 @@ unset _mr_r
 _ICON(){
 local B="$1"
 shift
-if [[ -z ${FUNCNAME[1]} ]]||[[ ${FUNCNAME[1]} == "_NO_MEASURE" ]];then
+if [[ -z ${FUNCNAME[1]} || ${FUNCNAME[1]} == _NO_MEASURE ]];then
 local Y="$1"
 (case $Y in
 _*)shift
 esac
 Y="$1"
 Z="$2"
-while [[ ${Z:0:1} == '-' ]]||[ "${Z:0:1}" = '_' ]||[ "$Z" = '.' ];do
-if [ "$Z" = '-u' ];then
+while [[ ${Z:0:1} == - || ${Z:0:1} == _ || $Z == . ]];do
+if [[ $Z == -u ]];then
 shift 2
 else
 shift

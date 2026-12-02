@@ -35,7 +35,7 @@ const_color_cursor=21     #discard_for_all
 	[[ $HOSTNAME ]] || HOSTNAME=$(hostname)
 	[[ $XDG_RUNTIME_DIR ]] || XDG_RUNTIME_DIR=$(mktemp -d)
 	_mr_hostname=${HOSTNAME%%.*}
-	if [[ $CRAFT_STATE_DIR$TMUX$SSH_CLIENT ]] || [[ -e /.dockerenv ]] || [[ -e /run/containerenv ]]; then
+	if [[ $CRAFT_STATE_DIR$TMUX$SSH_CLIENT || -e /.dockerenv || -e /run/containerenv ]]; then
 		[[ $CRAFT_STATE_DIR ]] && _mr_hostname=snapcraft
 		[[ -e /.dockerenv ]] && _mr_hostname=docker
 		[[ -e /run/containerenv ]] && _mr_hostname=podman
@@ -76,7 +76,7 @@ const_color_cursor=21     #discard_for_all
 			var__trimmed_command=${var__command}                                                    #keep_for_bash
 			var__trimmed_command="${var__trimmed_command#"${var__trimmed_command%%[![:space:]]*}"}" #keep_for_bash
 			var__trimmed_command="${var__trimmed_command%"${var__trimmed_command##*[![:space:]]}"}" #keep_for_bash
-			[[ $var__trimmed_command = "$var__trimmed_arg" ]] && return                             #keep_for_bash
+			[[ $var__trimmed_command = $var__trimmed_arg ]] && return                             #keep_for_bash
 		done                                                                                     #keep_for_bash
 
 		var__this_command=$(LC_ALL=C HISTTIMEFORMAT='' builtin history 1) #keep_for_bash
@@ -135,10 +135,10 @@ const_color_cursor=21     #discard_for_all
 			# bash 5.2 calls preexec after first precmd, ignore first preexec.
 			# BASH_VERSINFO without index calls first element (0).
 			# shellcheck disable=SC2128 # save 5 bytes of source code by reading $BASH_VERSINFO instead of ${BASH_VERSINFO[0]}
-			if [[ ${BASH_VERSINFO[1]} -le 2 ]] && [[ $BASH_VERSINFO -le 5 ]] && [[ -z $glob__initial_preexec_workaround ]]; then #keep_for_bash
-				glob__initial_preexec_workaround=1                                                                                  #keep_for_bash
-				return                                                                                                              #keep_for_bash
-			fi                                                                                                                   #keep_for_bash
+			if [[ ${BASH_VERSINFO[1]} -le 2 && $BASH_VERSINFO -le 5 && -z $glob__initial_preexec_workaround ]]; then #keep_for_bash
+				glob__initial_preexec_workaround=1                                                                      #keep_for_bash
+				return                                                                                                  #keep_for_bash
+			fi                                                                                                       #keep_for_bash
 
 			# TODO: report and move to bash-preexec: SIGWINCH causes preexec to run again
 			[[ $(fc -l -1) = "$glob__prev_cmd" ]] && return
@@ -472,7 +472,7 @@ monorail: warning: Monorail was not found in $MONORAIL_DIR.
 				# here _monorail_gradient _monorail_textgradient _monorail_colors are called
 				# shellcheck source=scripts/dummy.conf
 				. "$MONORAIL_CONFIG/colors-$_mr_hostname".conf
-				if [[ -z $var__monorail_text_formatted ]] || [[ $TERM = linux ]]; then
+				if [[ -z $var__monorail_text_formatted || $TERM = linux ]]; then
 					var__monorail_line=$'\e[0m'
 					while [[ $i -lt $COLUMNS ]]; do
 						var__monorail_line+=_
@@ -540,7 +540,7 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 	_ICON() {
 		local var__icon="$1"
 		shift
-		if [[ -z ${FUNCNAME[1]} ]] || [[ ${FUNCNAME[1]} = "_NO_MEASURE" ]]; then
+		if [[ -z ${FUNCNAME[1]} || ${FUNCNAME[1]} = _NO_MEASURE ]]; then
 			local var__first_arg="$1"
 			(
 				case $var__first_arg in
@@ -548,8 +548,8 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 				esac
 				var__first_arg="$1"
 				var__first_non_option="$2"
-				while [[ ${var__first_non_option:0:1} = '-' ]] || [ "${var__first_non_option:0:1}" = '_' ] || [ "$var__first_non_option" = '.' ]; do
-					if [ "$var__first_non_option" = '-u' ]; then
+				while [[ ${var__first_non_option:0:1} = - || ${var__first_non_option:0:1} = _ || $var__first_non_option = . ]]; do
+					if [[ $var__first_non_option = -u ]]; then
 						shift 2
 					else
 						shift
