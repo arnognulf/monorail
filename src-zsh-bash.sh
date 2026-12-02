@@ -76,7 +76,7 @@ const_color_cursor=21     #discard_for_all
 			var__trimmed_command=${var__command}                                                    #keep_for_bash
 			var__trimmed_command="${var__trimmed_command#"${var__trimmed_command%%[![:space:]]*}"}" #keep_for_bash
 			var__trimmed_command="${var__trimmed_command%"${var__trimmed_command##*[![:space:]]}"}" #keep_for_bash
-			[[ $var__trimmed_command = $var__trimmed_arg ]] && return                             #keep_for_bash
+			[[ $var__trimmed_command = $var__trimmed_arg ]] && return                               #keep_for_bash
 		done                                                                                     #keep_for_bash
 
 		var__this_command=$(LC_ALL=C HISTTIMEFORMAT='' builtin history 1) #keep_for_bash
@@ -92,7 +92,7 @@ const_color_cursor=21     #discard_for_all
 		return "${glob__last_ret_value-0}"                                                                                                     #keep_for_bash
 	}                                                                                                                                       #keep_for_bash
 	glob__install() {                                                                                                                       #keep_for_bash
-		[[ ${PROMPT_COMMAND[*]:-} = *"precmd"* ]] && return 1                                                                                  #keep_for_bash
+		[[ ${PROMPT_COMMAND[*]:-} = *precmd* ]] && return 1                                                                                    #keep_for_bash
 		trap 'glob__preexec_invoke_exec "$_"' DEBUG                                                                                            #keep_for_bash
 		eval "local var__trap_argv=(${glob__trap_string:-})"                                                                                   #keep_for_bash
 		local var__histcontrol var__existing_prompt_command var__prior_trap=${var__trap_argv[2]:-}                                             #keep_for_bash
@@ -103,7 +103,7 @@ const_color_cursor=21     #discard_for_all
 		fi                                                                                                                                     #keep_for_bash
 		var__histcontrol="${HISTCONTROL:-}"                                                                                                    #keep_for_bash
 		var__histcontrol="${var__histcontrol//ignorespace/}"                                                                                   #keep_for_bash
-		[[ $var__histcontrol = *"ignoreboth"* ]] && var__histcontrol="ignoredups:${var__histcontrol//ignoreboth/}"                             #keep_for_bash
+		[[ $var__histcontrol = *ignoreboth* ]] && var__histcontrol="ignoredups:${var__histcontrol//ignoreboth/}"                               #keep_for_bash
 		export HISTCONTROL="$var__histcontrol"                                                                                                 #keep_for_bash
 		var__existing_prompt_command="${PROMPT_COMMAND:-}"                                                                                     #keep_for_bash
 		var__existing_prompt_command="${var__existing_prompt_command//$'glob__trap_string="$(trap -p DEBUG)"\ntrap - DEBUG\nglob__install'/:}" #keep_for_bash
@@ -114,8 +114,8 @@ const_color_cursor=21     #discard_for_all
 		var__existing_prompt_command="${var__existing_prompt_command%"${var__existing_prompt_command##*[![:space:]]}"}" #keep_for_bash
 		var__existing_prompt_command=${var__existing_prompt_command%;}                                                  #keep_for_bash
 		var__existing_prompt_command=${var__existing_prompt_command#;}                                                  #keep_for_bash
-		[[ ${var__existing_prompt_command:-:} = ":" ]] && var__existing_prompt_command=                                 #keep_for_bash
-		PROMPT_COMMAND='precmd'                                                                                         #keep_for_bash
+		[[ ${var__existing_prompt_command:-:} = : ]] && var__existing_prompt_command=                                   #keep_for_bash
+		PROMPT_COMMAND=precmd                                                                                           #keep_for_bash
 		PROMPT_COMMAND+=${var__existing_prompt_command:+$'\n'$var__existing_prompt_command}                             #keep_for_bash
 		PROMPT_COMMAND+=('glob__preexec_interactive_mode=1')                                                            #keep_for_bash
 		preexec_functions+=(preexec)                                                                                    #keep_for_bash
@@ -141,7 +141,7 @@ const_color_cursor=21     #discard_for_all
 			fi                                                                                                       #keep_for_bash
 
 			# TODO: report and move to bash-preexec: SIGWINCH causes preexec to run again
-			[[ $(fc -l -1) = "$glob__prev_cmd" ]] && return
+			[[ $(fc -l -1) = $glob__prev_cmd ]] && return
 			glob__prev_cmd=$(fc -l -1)
 			local var__icon var__cmd var__escaped_command=${1/\\\a/\\\\\a}
 			var__escaped_command=${var__escaped_command/\\\b/\\\\\b}
@@ -309,7 +309,7 @@ const_color_cursor=21     #discard_for_all
 					glob__cr_first=1
 					glob__cr_level=0
 					unset glob__ctrlc
-				elif [[ $glob__histcmd_penultimate = "$glob__histcmd_prev" ]]; then
+				elif [[ $glob__histcmd_penultimate = $glob__histcmd_prev ]]; then
 					if [[ -z $glob__cr_first ]] && [[ $var__cmd_status = 0 ]] && [[ -z $glob__ctrlc ]]; then
 						case $glob__cr_level in
 						0)
@@ -358,7 +358,7 @@ const_color_cursor=21     #discard_for_all
 					local var__prompt_pwd var__monorail_repo=$PWD
 					var__monorail_repo=
 					while [[ $var__prompt_pwd ]]; do
-						if [[ -d "$var__prompt_pwd/.repo" ]]; then
+						if [[ -d $var__prompt_pwd/.repo ]]; then
 							var__monorail_repo=1
 							break
 						fi
@@ -367,7 +367,7 @@ const_color_cursor=21     #discard_for_all
 					if [[ -z $glob__git_loaded ]]; then
 						local var__dir=$PWD
 						while [[ $var__dir ]]; do
-							if [[ -e "$var__dir/.git" ]] && [[ -e /usr/lib/git-core/git-sh-prompt ]]; then
+							if [[ -e $var__dir/.git ]] && [[ -e /usr/lib/git-core/git-sh-prompt ]]; then
 								. /usr/lib/git-core/git-sh-prompt
 								glob__git_loaded=1
 							fi
@@ -427,7 +427,7 @@ const_color_cursor=21     #discard_for_all
 					esac
 				fi
 				glob__title="${glob__icon_override-${var__icon}}  ${glob__title_override-${var__title_base}}"
-				[[ $PWD != "$HOME" ]] && [[ $glob__has_suffix ]] && glob__suffix
+				[[ $PWD != $HOME ]] && [[ $glob__has_suffix ]] && glob__suffix
 			fi
 			local var__pwd_basename="${PWD##*/}"
 			[[ $var__pwd_basename ]] || var__pwd_basename=/
@@ -448,10 +448,10 @@ const_color_cursor=21     #discard_for_all
 				var__monorail_text_array[i]=${var__monorail_text:i:1} #keep_for_bash
 			done                                                   #keep_for_bash
 			local var__rgb_cur_color var__rgb_cur_r var__rgb_cur_gb var__rgb_cur_g var__rgb_cur_b var__monorail_text_array_len=${#var__monorail_text_array[@]}
-			if [[ $glob__cache != "$COLUMNS$var__monorail_text" ]]; then
+			if [[ $glob__cache != $COLUMNS$var__monorail_text ]]; then
 				unset glob__cache glob__measure
-				if [[ ! -f "$MONORAIL_CONFIG/colors-$_mr_hostname".conf ]]; then
-					if [[ -f "$MONORAIL_DIR/gradients/Default.conf" ]]; then
+				if [[ ! -f $MONORAIL_CONFIG/colors-${_mr_hostname}.conf ]]; then
+					if [[ -f $MONORAIL_DIR/gradients/Default.conf ]]; then
 						if [[ $(gsettings get org.gnome.desktop.interface color-scheme) = prefer-dark ]]; then
 							LC_ALL=C LC_MESSAGES=C \cat "$MONORAIL_DIR"/colors/DefaultDark.conf "$MONORAIL_DIR"/gradients/Default.conf >"$MONORAIL_CONFIG/colors-$_mr_hostname".conf
 						else
@@ -522,7 +522,7 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 			var__title="$*"
 			if [[ $glob__measure ]]; then
 				var__title+=" in ${PWD##*/} at $(LC_MESSAGES=C LC_ALL=C date +%H:%M)"
-			elif [[ $PWD = "$HOME" ]]; then
+			elif [[ $PWD = $HOME ]]; then
 				:
 			else
 				var__title+=" in ${PWD##*/}"
@@ -695,12 +695,12 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 			;;
 		linux | kmscon | foot | st-256color | rio | alacritty | mlterm) ;;
 		xterm* | rxvt*)
-			[[ $TERM =~ "rxvt"* ]] && MONORAIL_NOBAR=1
+			[[ $TERM =~ rxvt* ]] && MONORAIL_NOBAR=1
 			printf "\e[?25l\e[?7l\e[${COLUMNS}C\e]0; \a\r\e[K" >/dev/tty 2>&-
 			# ghostty adds a ssh function which causes parsing error since monorail adds an ssh alias
 			[[ $TERM = xterm-ghostty ]] && unalias ssh 2>/dev/null
 			# FreeBSD console lacks UTF-8 and truecolor
-			[[ $(tty) =~ "/dev/ttyv"* ]] && MONORAIL_COMPAT=1
+			[[ $(tty) =~ /dev/ttyv* ]] && MONORAIL_COMPAT=1
 			# if not using UTF-8 locale in xterm or not using xterm use compat
 			case $XTERM_LOCALE in
 			"" | *.UTF-8) : ;;

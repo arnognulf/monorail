@@ -18,7 +18,7 @@ _mr_hostname=${_mr_hostname:l}
 _mr_t=
 preexec(){
 {
-[[ $(fc -l -1) == "$_mr_t" ]]&&return
+[[ $(fc -l -1) == $_mr_t ]]&&return
 _mr_t=$(fc -l -1)
 local B N C=${1/\\\a/\\\\\a}
 C=${C/\\\b/\\\\\b}
@@ -150,7 +150,7 @@ if [[ -z $_mr_j ]];then
 _mr_g=1
 _mr_h=0
 unset _mr_n
-elif [[ $_mr_j == "$_mr_k" ]];then
+elif [[ $_mr_j == $_mr_k ]];then
 if [[ -z $_mr_g ]]&&[[ $M == 0 ]]&&[[ -z $_mr_n ]];then
 case $_mr_h in
 0)ls
@@ -194,7 +194,7 @@ case $PWD in
 *)local x y=$PWD
 y=
 while [[ $x ]];do
-if [[ -d "$x/.repo" ]];then
+if [[ -d $x/.repo ]];then
 y=1
 break
 fi
@@ -203,7 +203,7 @@ done
 if [[ -z $_mr_v ]];then
 local u=$PWD
 while [[ $u ]];do
-if [[ -e "$u/.git" ]]&&[[ -e /usr/lib/git-core/git-sh-prompt ]];then
+if [[ -e $u/.git ]]&&[[ -e /usr/lib/git-core/git-sh-prompt ]];then
 . /usr/lib/git-core/git-sh-prompt
 _mr_v=1
 fi
@@ -254,7 +254,7 @@ fi
 esac
 fi
 _mr_J="${_mr_F-$B}  ${_mr_E-$Q}"
-[[ $PWD != "$HOME" ]]&&[[ $_mr_b ]]&&_mr_c
+[[ $PWD != $HOME ]]&&[[ $_mr_b ]]&&_mr_c
 fi
 local z="${PWD##*/}"
 [[ $z ]]||z=/
@@ -269,10 +269,10 @@ for ((i=0; i<${#b}; i++));do
 d[i]=${b[i]}
 done
 local w D E F G e=${#d[@]}
-if [[ $_mr_o != "$COLUMNS$b" ]];then
+if [[ $_mr_o != $COLUMNS$b ]];then
 unset _mr_o _mr_r
-if [[ ! -f "$MONORAIL_CONFIG/colors-$_mr_hostname".conf ]];then
-if [[ -f "$MONORAIL_DIR/gradients/Default.conf" ]];then
+if [[ ! -f $MONORAIL_CONFIG/colors-$_mr_hostname.conf ]];then
+if [[ -f $MONORAIL_DIR/gradients/Default.conf ]];then
 if [[ $(gsettings get org.gnome.desktop.interface color-scheme) == prefer-dark ]];then
 LC_ALL=C LC_MESSAGES=C \cat "$MONORAIL_DIR"/colors/DefaultDark.conf "$MONORAIL_DIR"/gradients/Default.conf >"$MONORAIL_CONFIG/colors-$_mr_hostname".conf
 else
@@ -316,7 +316,7 @@ _TITLE(){
 R="$*"
 if [[ $_mr_r ]];then
 R+=" in ${PWD##*/} at $(LC_MESSAGES=C LC_ALL=C date +%H:%M)"
-elif [[ $PWD == "$HOME" ]];then
+elif [[ $PWD == $HOME ]];then
 :
 else
 R+=" in ${PWD##*/}"
@@ -455,10 +455,10 @@ case $TERM in
 xterm-color|xterm-16color)MONORAIL_COMPAT=1
 ;;
 linux|kmscon|foot|st-256color|rio|alacritty|mlterm);;
-xterm*|rxvt*)[[ $TERM =~ "rxvt"* ]]&&MONORAIL_NOBAR=1
+xterm*|rxvt*)[[ $TERM =~ rxvt* ]]&&MONORAIL_NOBAR=1
 printf "\e[?25l\e[?7l\e[${COLUMNS}C\e]0; \a\r\e[K" >/dev/tty 2>&-
 [[ $TERM == xterm-ghostty ]]&&unalias ssh 2>/dev/null
-[[ $(tty) =~ "/dev/ttyv"* ]]&&MONORAIL_COMPAT=1
+[[ $(tty) =~ /dev/ttyv* ]]&&MONORAIL_COMPAT=1
 case $XTERM_LOCALE in
 ""|*.UTF-8):;;
 *)MONORAIL_COMPAT=1
