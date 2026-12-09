@@ -14,6 +14,7 @@ fi
 . "${MONORAIL_DIR}"/scripts/sandbox.inc.sh
 
 TEMPDIR=$(mktemp -d)
+# shellcheck disable=SC2154 # _mr_hostname is lowercase but seems to be required to be uppercase for shellcheck to treat it as global env
 cp -f "${MONORAIL_CONFIG}/colors-${_mr_hostname}.conf" "${TEMPDIR}"/current.conf
 DEST="${MONORAIL_CONFIG}/colors-${_mr_hostname}.conf"
 

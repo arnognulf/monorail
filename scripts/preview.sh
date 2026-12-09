@@ -69,7 +69,7 @@ if [[ $XDG_CONFIG_HOME ]]; then
 else
 	MONORAIL_CONFIG="$HOME/.config/monorail"
 fi
-# shellcheck source=scripts/dummy.conf
+# shellcheck source=scripts/dummy.conf disable=SC2154 # _mr_hostname is lowercase but seems to be required to be uppercase for shellcheck to treat it as global env
 . "${MONORAIL_CONFIG}/colors-${_mr_hostname}.conf"
 if [ -z "${_COLORS[16]}" ]; then
 	. "${MONORAIL_DIR}"/colors/Default.conf

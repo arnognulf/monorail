@@ -2,6 +2,7 @@
 # Copyright (c) 2025 Thomas Eriksson
 # SPDX-License-Identifier: BSD-3-Clause
 TEMPDIR=$(mktemp -d)
+# shellcheck disable=SC2154 # _mr_hostname is lowercase but seems to be required to be uppercase for shellcheck to treat it as global env
 cp "${MONORAIL_CONFIG}/colors-${_mr_hostname}.conf" "${TEMPDIR}"/current.conf
 touch "${TEMPDIR}"/current.conf
 # shellcheck source=scripts/callbacks.inc.sh

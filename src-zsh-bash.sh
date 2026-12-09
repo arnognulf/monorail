@@ -35,7 +35,7 @@ const_color_cursor=21     #discard_for_all
 	[[ $HOSTNAME ]] || HOSTNAME=$(hostname)
 	[[ $XDG_RUNTIME_DIR ]] || XDG_RUNTIME_DIR=$(mktemp -d)
 	_mr_hostname=${HOSTNAME%%.*}
-	if [[ $CRAFT_STATE_DIR$TMUX$SSH_CLIENT || -e /.dockerenv || -e /run/containerenv ]]; then
+	[[ $CRAFT_STATE_DIR$TMUX$SSH_CLIENT || -e /.dockerenv || -e /run/containerenv ]] && {
 		[[ $CRAFT_STATE_DIR ]] && _mr_hostname=snapcraft
 		[[ -e /.dockerenv ]] && _mr_hostname=docker
 		[[ -e /run/containerenv ]] && _mr_hostname=podman
@@ -43,7 +43,7 @@ const_color_cursor=21     #discard_for_all
 		glob__suffix() {
 			glob__title="$glob__title on $_mr_hostname"
 		}
-	fi
+	}
 	setopt KSH_ARRAYS              #keep_for_zsh
 	setopt prompt_subst            #keep_for_zsh
 	_mr_hostname=${_mr_hostname:l} #keep_for_zsh
@@ -61,11 +61,11 @@ const_color_cursor=21     #discard_for_all
 		[[ ! -t 1 ]] && return                                 #keep_for_bash
 		[[ ${COMP_POINT:-} || ${READLINE_POINT:-} ]] && return #keep_for_bash
 		# this -z cannot be removed since it would break bash-preexec (wat?)
-		if [[ -z ${glob__preexec_interactive_mode:-} ]]; then                #keep_for_bash
-			return                                                              #keep_for_bash
-		else                                                                 #keep_for_bash
-			[[ 0 -eq ${BASH_SUBSHELL:-} ]] && glob__preexec_interactive_mode="" #keep_for_bash
-		fi                                                                   #keep_for_bash
+		if [[ -z ${glob__preexec_interactive_mode:-} ]]; then              #keep_for_bash
+			return                                                            #keep_for_bash
+		else                                                               #keep_for_bash
+			[[ 0 -eq ${BASH_SUBSHELL:-} ]] && glob__preexec_interactive_mode= #keep_for_bash
+		fi                                                                 #keep_for_bash
 
 		local var__preexec_function var__this_command var__command var__trimmed_command var__trimmed_arg="${BASH_COMMAND:-}" var__prompt_command_array IFS=$'\n;' #keep_for_bash
 		read -rd '' -a var__prompt_command_array <<<"${PROMPT_COMMAND[*]:-}"                                                                                      #keep_for_bash
@@ -76,18 +76,19 @@ const_color_cursor=21     #discard_for_all
 			var__trimmed_command=${var__command}                                                    #keep_for_bash
 			var__trimmed_command="${var__trimmed_command#"${var__trimmed_command%%[![:space:]]*}"}" #keep_for_bash
 			var__trimmed_command="${var__trimmed_command%"${var__trimmed_command##*[![:space:]]}"}" #keep_for_bash
-			[[ $var__trimmed_command = $var__trimmed_arg ]] && return                               #keep_for_bash
+			[[ $var__trimmed_command = "$var__trimmed_arg" ]] && return                             #keep_for_bash
 		done                                                                                     #keep_for_bash
 
-		var__this_command=$(LC_ALL=C HISTTIMEFORMAT='' builtin history 1) #keep_for_bash
-		var__this_command="${var__this_command#*[[:digit:]][* ] }"        #keep_for_bash
-		[[ $var__this_command ]] || return                                #keep_for_bash
-		for var__preexec_function in "${preexec_functions[@]:-}"; do      #keep_for_bash
-			if type -t "$var__preexec_function" >/dev/null; then             #keep_for_bash
+		# shellcheck disable=SC1007 # using '' to specify empty string makes code clearer but bigger
+		var__this_command=$(LC_ALL=C HISTTIMEFORMAT= builtin history 1) #keep_for_bash
+		var__this_command="${var__this_command#*[[:digit:]][* ] }"      #keep_for_bash
+		[[ $var__this_command ]] || return                              #keep_for_bash
+		for var__preexec_function in "${preexec_functions[@]:-}"; do    #keep_for_bash
+			type -t "$var__preexec_function" >/dev/null && {               #keep_for_bash
 				# TODO: glob__last_ret_value is never set! accidently removed?
 				[[ ${glob__last_ret_value-0} = 0 ]] || (exit "${glob__last_ret_value-0}")                                                            #keep_for_bash
 				"$var__preexec_function" "$var__this_command"                                                                                        #keep_for_bash
-			fi                                                                                                                                    #keep_for_bash
+			}                                                                                                                                     #keep_for_bash
 		done                                                                                                                                   #keep_for_bash
 		return "${glob__last_ret_value-0}"                                                                                                     #keep_for_bash
 	}                                                                                                                                       #keep_for_bash
@@ -97,10 +98,10 @@ const_color_cursor=21     #discard_for_all
 		eval "local var__trap_argv=(${glob__trap_string:-})"                                                                                   #keep_for_bash
 		local var__histcontrol var__existing_prompt_command var__prior_trap=${var__trap_argv[2]:-}                                             #keep_for_bash
 		unset glob__trap_string                                                                                                                #keep_for_bash
-		if [[ $var__prior_trap ]]; then                                                                                                        #keep_for_bash
+		[[ $var__prior_trap ]] && {                                                                                                            #keep_for_bash
 			eval 'glob__original_debug_trap(){ '"$var__prior_trap"';}'                                                                            #keep_for_bash
 			preexec_functions+=(glob__original_debug_trap)                                                                                        #keep_for_bash
-		fi                                                                                                                                     #keep_for_bash
+		}                                                                                                                                      #keep_for_bash
 		var__histcontrol="${HISTCONTROL:-}"                                                                                                    #keep_for_bash
 		var__histcontrol="${var__histcontrol//ignorespace/}"                                                                                   #keep_for_bash
 		[[ $var__histcontrol = *ignoreboth* ]] && var__histcontrol="ignoredups:${var__histcontrol//ignoreboth/}"                               #keep_for_bash
@@ -135,13 +136,13 @@ const_color_cursor=21     #discard_for_all
 			# bash 5.2 calls preexec after first precmd, ignore first preexec.
 			# BASH_VERSINFO without index calls first element (0).
 			# shellcheck disable=SC2128 # save 5 bytes of source code by reading $BASH_VERSINFO instead of ${BASH_VERSINFO[0]}
-			if [[ ${BASH_VERSINFO[1]} -le 2 && $BASH_VERSINFO -le 5 && -z $glob__initial_preexec_workaround ]]; then #keep_for_bash
-				glob__initial_preexec_workaround=1                                                                      #keep_for_bash
-				return                                                                                                  #keep_for_bash
-			fi                                                                                                       #keep_for_bash
+			[[ ${BASH_VERSINFO[1]} -le 2 && $BASH_VERSINFO -le 5 && -z $glob__initial_preexec_workaround ]] && { #keep_for_bash
+				glob__initial_preexec_workaround=1                                                                  #keep_for_bash
+				return                                                                                              #keep_for_bash
+			}                                                                                                    #keep_for_bash
 
 			# TODO: report and move to bash-preexec: SIGWINCH causes preexec to run again
-			[[ $(fc -l -1) = $glob__prev_cmd ]] && return
+			[[ $(fc -l -1) = "$glob__prev_cmd" ]] && return
 			glob__prev_cmd=$(fc -l -1)
 			local var__icon var__cmd var__escaped_command=${1/\\\a/\\\\\a}
 			var__escaped_command=${var__escaped_command/\\\b/\\\\\b}
@@ -273,8 +274,8 @@ const_color_cursor=21     #discard_for_all
 	}
 	[[ $MONORAIL_CONFIG ]] || MONORAIL_CONFIG=$HOME/.config/monorail
 	monorail_name() {
-		unset NAME
-		[[ $1 ]] && NAME="$*"
+		unset glob__name
+		[[ $1 ]] && glob__name="$*"
 	}
 	precmd() {
 		{
@@ -284,7 +285,7 @@ const_color_cursor=21     #discard_for_all
 				[[ $BLE_ATTACHED ]] || LC_MESSAGES=C LC_ALL=C stty echo
 				printf 1 >"$glob__delayed_title"
 				local var__seconds_m var__duration_h var__duration_m var__duration_s var__duration var__diff=$((SECONDS - glob__start_seconds))
-				if [[ $glob__measure ]] && [[ $var__diff -gt ${MONORAIL_TIMEOUT-30} ]]; then
+				[[ $glob__measure && $var__diff -gt ${MONORAIL_TIMEOUT-30} ]] && {
 					var__seconds_m=$((var__diff % 3600))
 					var__duration_h=$((var__diff / 3600))
 					var__duration_m=$((var__seconds_m / 60))
@@ -298,7 +299,7 @@ const_color_cursor=21     #discard_for_all
 					(exec notify-send -a "Completed $glob__timer_cmd" -i terminal "$glob__timer_cmd" "Command took $var__duration" &)
 					(exec mplayer -quiet /usr/share/sounds/gnome/default/alerts/glass.ogg >&- &)
 					glob__longrunning=1
-				fi
+				}
 				unset glob__measure
 				local var__cmd_status=$?
 				printf "%$((COLUMNS - 1))s\\r"
@@ -309,7 +310,7 @@ const_color_cursor=21     #discard_for_all
 					glob__cr_first=1
 					glob__cr_level=0
 					unset glob__ctrlc
-				elif [[ $glob__histcmd_penultimate = $glob__histcmd_prev ]]; then
+				elif [[ $glob__histcmd_penultimate = "$glob__histcmd_prev" ]]; then
 					if [[ -z $glob__cr_first ]] && [[ $var__cmd_status = 0 ]] && [[ -z $glob__ctrlc ]]; then
 						case $glob__cr_level in
 						0)
@@ -337,14 +338,14 @@ const_color_cursor=21     #discard_for_all
 				fi
 				unset glob__ctrlc
 				glob__histcmd_penultimate=$glob__histcmd_prev
-				trap "glob__ctrlc=1;echo -n" INT
-				trap "glob__ctrlc=1;echo -n" ERR
+				trap "glob__ctrlc=1" INT
+				trap "glob__ctrlc=1" ERR
 				[[ $BASH_VERSION ]] && history -a >&- #keep_for_bash
 
 			else
-				alias for='glob__nostyling=1;for'
-				alias while='glob__nostyling=1;while'
-				alias until='glob__nostyling=1;until'
+				alias for=glob__nostyling=1\;for
+				alias while=glob__nostyling=1\;while
+				alias until=glob__nostyling=1\;until
 				glob__launched=1
 			fi
 			if [[ $glob__longrunning ]]; then
@@ -358,13 +359,13 @@ const_color_cursor=21     #discard_for_all
 					local var__prompt_pwd var__monorail_repo=$PWD
 					var__monorail_repo=
 					while [[ $var__prompt_pwd ]]; do
-						if [[ -d $var__prompt_pwd/.repo ]]; then
+						[[ -d $var__prompt_pwd/.repo ]] && {
 							var__monorail_repo=1
 							break
-						fi
+						}
 						var__prompt_pwd="${var__prompt_pwd%/*}"
 					done
-					if [[ -z $glob__git_loaded ]]; then
+					[[ -z $glob__git_loaded ]] && {
 						local var__dir=$PWD
 						while [[ $var__dir ]]; do
 							if [[ -e $var__dir/.git ]] && [[ -e /usr/lib/git-core/git-sh-prompt ]]; then
@@ -373,13 +374,14 @@ const_color_cursor=21     #discard_for_all
 							fi
 							var__dir=${var__dir%/*}
 						done
-					fi
+					}
 					# shellcheck disable=SC2329 # _TITLE function is invoked by __git_ps1 which is assigned later
 					glob__git_ps1=$(
 						_TITLE() {
 							shift
 							"$@"
 						}
+						# shellcheck disable=SC1007 # ignore useless quote warning
 						TERM=dumb GIT_CONFIG_GLOBAL= LC_MESSAGES=C LC_ALL=C __git_ps1 ""
 					)
 					;;
@@ -427,13 +429,13 @@ const_color_cursor=21     #discard_for_all
 					esac
 				fi
 				glob__title="${glob__icon_override-${var__icon}}  ${glob__title_override-${var__title_base}}"
-				[[ $PWD != $HOME ]] && [[ $glob__has_suffix ]] && glob__suffix
+				[[ $PWD != "$HOME" ]] && [[ $glob__has_suffix ]] && glob__suffix
 			fi
 			local var__pwd_basename="${PWD##*/}"
 			[[ $var__pwd_basename ]] || var__pwd_basename=/
 			case $PWD in
-			"$HOME") var__pwd_basename="~" ;;
-			*) var__pwd_basename="${NAME-$var__pwd_basename}" ;;
+			"$HOME") var__pwd_basename=\~ ;;
+			*) var__pwd_basename="${glob__name-$var__pwd_basename}" ;;
 			esac
 			local var__monorail_text=" $var__pwd_basename$glob__git_ps1 " var__monorail_text_array=()
 			var__monorail_text=${var__monorail_text//\.\.\./$'\xe2\x80\xa6'}
@@ -448,9 +450,9 @@ const_color_cursor=21     #discard_for_all
 				var__monorail_text_array[i]=${var__monorail_text:i:1} #keep_for_bash
 			done                                                   #keep_for_bash
 			local var__rgb_cur_color var__rgb_cur_r var__rgb_cur_gb var__rgb_cur_g var__rgb_cur_b var__monorail_text_array_len=${#var__monorail_text_array[@]}
-			if [[ $glob__cache != $COLUMNS$var__monorail_text ]]; then
+			[[ $glob__cache != $COLUMNS$var__monorail_text ]] && {
 				unset glob__cache glob__measure
-				if [[ ! -f $MONORAIL_CONFIG/colors-${_mr_hostname}.conf ]]; then
+				[[ -f $MONORAIL_CONFIG/colors-${_mr_hostname}.conf ]] || {
 					if [[ -f $MONORAIL_DIR/gradients/Default.conf ]]; then
 						if [[ $(gsettings get org.gnome.desktop.interface color-scheme) = prefer-dark ]]; then
 							LC_ALL=C LC_MESSAGES=C \cat "$MONORAIL_DIR"/colors/DefaultDark.conf "$MONORAIL_DIR"/gradients/Default.conf >"$MONORAIL_CONFIG/colors-$_mr_hostname".conf
@@ -466,9 +468,11 @@ monorail: warning: Monorail was not found in $MONORAIL_DIR.
                      2. rm -rf $MONORAIL_CONFIG
                      3. Restart terminal." >/dev/tty
 					fi
-				fi
+				}
 				glob__colors=()
-				local i=0 var__monorail_line="" var__monorail_title_formatted="" var__hex_cursor_color var__monorail_text_formatted=
+				# shellcheck disable=SC1007,SC1007 # '' is strictly not needed to specify empty string and increases code size
+
+				local i=0 var__monorail_line= var__monorail_title_formatted= var__hex_cursor_color var__monorail_text_formatted=
 				# here _monorail_gradient _monorail_textgradient _monorail_colors are called
 				# shellcheck source=scripts/dummy.conf
 				. "$MONORAIL_CONFIG/colors-$_mr_hostname".conf
@@ -483,6 +487,7 @@ monorail: warning: Monorail was not found in $MONORAIL_DIR.
 
 				glob__cache="$COLUMNS$var__monorail_text"
 				if [[ $var__hex_cursor_color ]]; then
+					# shellcheck disable=SC2025 # line wrapping issues does not apply since we will add a newline later that resets the line calculation algorithm
 					PS1="\e]12;#$var__hex_cursor_color\a"
 				else
 					PS1=
@@ -503,15 +508,16 @@ monorail: warning: Monorail was not found in $MONORAIL_DIR.
 				PS1+=$'\e[?7l\e]0;$glob__title\a\e[0m\r'"$var__monorail_line
 $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} + 1))C$'\e[?7h\e[?25h\e[0m'"@PROMPT_POSTHIDE@"
 
-			fi
+			}
 			unset glob__nostyling
 			# ${array[0]} and ${array} is equivalent in bash, not so in zsh
 			# shellcheck disable=SC2059 # keep printf compact
 			[[ ${glob__colors[const_color_background]} ]] && printf "\e[?25l\e[${COLUMNS}C\e]11;#${glob__colors[const_color_background]}\a\e]10;#${glob__colors[const_color_foreground]}\a\e]4;0;#${glob__colors[0]}\a\e]4;1;#${glob__colors[1]}\a\e]4;2;#${glob__colors[2]}\a\e]4;3;#${glob__colors[3]}\a\e]4;4;#${glob__colors[4]}\a\e]4;5;#${glob__colors[5]}\a\e]4;6;#${glob__colors[6]}\a\e]4;7;#${glob__colors[7]}\a\e]4;8;#${glob__colors[8]}\a\e]4;9;#${glob__colors[9]}\a\e]4;12;#${glob__colors[12]}\a\e]4;13;#${glob__colors[13]}\a\e]4;14;#${glob__colors[14]}\a\e]4;15;#${glob__colors[15]}\a\r" #keep_for_zsh
-			[[ ${glob__colors[const_color_background]} ]] && printf "\e[?25l\e[${COLUMNS}C\e]11;#${glob__colors[const_color_background]}\a\e]10;#${glob__colors[const_color_foreground]}\a\e]4;0;#$glob__colors\a\e]4;1;#${glob__colors[1]}\a\e]4;2;#${glob__colors[2]}\a\e]4;3;#${glob__colors[3]}\a\e]4;4;#${glob__colors[4]}\a\e]4;5;#${glob__colors[5]}\a\e]4;6;#${glob__colors[6]}\a\e]4;7;#${glob__colors[7]}\a\e]4;8;#${glob__colors[8]}\a\e]4;9;#${glob__colors[9]}\a\e]4;12;#${glob__colors[12]}\a\e]4;13;#${glob__colors[13]}\a\e]4;14;#${glob__colors[14]}\a\e]4;15;#${glob__colors[15]}\a\r"      #keep_for_bash
-			{                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 #discard_for_all
-				:                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                #discard_for_all
-			} 2>/dev/null                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     #keep_for_zsh
+			# shellcheck disable=SC2059 # use variables in printf string to make code more compact
+			[[ ${glob__colors[const_color_background]} ]] && printf "\e[?25l\e[${COLUMNS}C\e]11;#${glob__colors[const_color_background]}\a\e]10;#${glob__colors[const_color_foreground]}\a\e]4;0;#$glob__colors\a\e]4;1;#${glob__colors[1]}\a\e]4;2;#${glob__colors[2]}\a\e]4;3;#${glob__colors[3]}\a\e]4;4;#${glob__colors[4]}\a\e]4;5;#${glob__colors[5]}\a\e]4;6;#${glob__colors[6]}\a\e]4;7;#${glob__colors[7]}\a\e]4;8;#${glob__colors[8]}\a\e]4;9;#${glob__colors[9]}\a\e]4;12;#${glob__colors[12]}\a\e]4;13;#${glob__colors[13]}\a\e]4;14;#${glob__colors[14]}\a\e]4;15;#${glob__colors[15]}\a\r" #keep_for_bash
+			{                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            #discard_for_all
+				:                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           #discard_for_all
+			} 2>/dev/null                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                #keep_for_zsh
 
 		} 2>&- #keep_for_bash
 	}
@@ -522,13 +528,14 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 			var__title="$*"
 			if [[ $glob__measure ]]; then
 				var__title+=" in ${PWD##*/} at $(LC_MESSAGES=C LC_ALL=C date +%H:%M)"
-			elif [[ $PWD = $HOME ]]; then
+			elif [[ $PWD = "$HOME" ]]; then
 				:
 			else
 				var__title+=" in ${PWD##*/}"
 			fi
 			[[ $glob__has_suffix ]] && glob__suffix
 			sleep 0.2 && {
+				# shellcheck disable=SC2059 # use variables in printf string to make code more compact
 				[[ $glob__nostyling ]] || { [[ -s $glob__delayed_title ]] || printf "\e]0;$var__title\a" >/dev/tty; }
 			} &
 		) >&- 2>&-
@@ -540,9 +547,9 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 	_ICON() {
 		local var__icon="$1"
 		shift
-		if [[ -z ${FUNCNAME[1]} || ${FUNCNAME[1]} = _NO_MEASURE ]]; then
-			local var__first_arg="$1"
+		[[ -z ${FUNCNAME[1]} || ${FUNCNAME[1]} = _NO_MEASURE ]] && {
 			(
+				var__first_arg="$1"
 				case $var__first_arg in
 				_*) shift ;;
 				esac
@@ -565,10 +572,10 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 					:            #discard_for_all
 				) &>/dev/null #keep_for_zsh
 			) >&- 2>&-     #keep_for_bash
-		fi
+		}
 		"$@"
 	}
-	trap "unset glob__cache" WINCH
+	trap unset\ glob__cache WINCH
 	_LOW_PRIO() {
 		if type -P chrt && type -P ionice && type -P ionice; then
 			_LOW_PRIO() {
@@ -601,7 +608,9 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 		case $2 in
 		home)
 			glob__icons[const_home]=$1 #keep_for_zsh
-			glob__icons=$1             #keep_for_bash
+			# shellcheck disable=SC2178 # in bash, var[0] and var is equal. abuse this behaviour for smaller code
+
+			glob__icons=$1 #keep_for_bash
 			;;
 		ssh) glob__icons[const_ssh]=$1 ;;
 		docker) glob__icons[const_docker]=$1 ;;
@@ -622,7 +631,7 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 		system) glob__icons[const_system]=$1 ;;
 		snapcraft) glob__icons[const_snapcraft]=$1 ;;
 		pictures) glob__icons[const_pictures]=$1 ;;
-		*) echo "ERROR: not supported value: $2" >/dev/tty ;;
+		*) echo "$2: invalid icon" >/dev/tty ;;
 		esac
 	}
 	# shellcheck disable=SC2329
@@ -653,9 +662,9 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 			*3) var__answer="YES – DEFINITELY." ;;
 			*4) var__answer="YOU MAY RELY ON IT." ;;
 			*5) var__answer="AS I SEE IT, YES." ;;
-			*6) var__answer="MOST LIKELY." ;;
-			*7) var__answer="OUTLOOK GOOD." ;;
-			*8) var__answer="YES." ;;
+			*6) var__answer=MOST\ LIKELY. ;;
+			*7) var__answer=OUTLOOK\ GOOD. ;;
+			*8) var__answer=YES. ;;
 			*) var__answer="SIGNS POINT TO YES." ;;
 			esac
 			;;
@@ -669,7 +678,7 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 			*6) var__answer="MY REPLY IS NO." ;;
 			*7) var__answer="MY SOURCES SAY NO." ;;
 			*8) var__answer="OUTLOOK NOT SO GOOD." ;;
-			*) var__answer="VERY DOUBTFUL." ;;
+			*) var__answer=VERY\ DOUBTFUL. ;;
 			esac ;;
 		esac
 		while [[ $i -lt $((COLUMNS / 2 - ${#var__answer} / 2)) ]]; do
@@ -696,6 +705,7 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 		linux | kmscon | foot | st-256color | rio | alacritty | mlterm) ;;
 		xterm* | rxvt*)
 			[[ $TERM =~ rxvt* ]] && MONORAIL_NOBAR=1
+			# shellcheck disable=SC2059 # use variables in printf string to make code more compact
 			printf "\e[?25l\e[?7l\e[${COLUMNS}C\e]0; \a\r\e[K" >/dev/tty 2>&-
 			# ghostty adds a ssh function which causes parsing error since monorail adds an ssh alias
 			[[ $TERM = xterm-ghostty ]] && unalias ssh 2>/dev/null
@@ -712,17 +722,17 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 			;;
 		esac
 	fi
-	[[ $MONORAIL_COMPAT ]] && if [[ ! $MONORAIL_DISABLE_COMPAT ]]; then
+	[[ $MONORAIL_COMPAT && ! $MONORAIL_DISABLE_COMPAT ]] && {
 		unalias git >/dev/null 2>/dev/null
 		. "$MONORAIL_DIR/monorail.sh"
-	fi
-	# shellcheck disable=SC2139
+	}
+	# shellcheck disable=SC2139,SC2154 # _mr_hostname can't be found by shellcheck
 	alias monorail_color="_mr_hostname=$_mr_hostname MONORAIL_CONFIG=$MONORAIL_CONFIG MONORAIL_DIR=$MONORAIL_DIR sh $MONORAIL_DIR/scripts/color.sh"
-	# shellcheck disable=SC2139
+	# shellcheck disable=SC2139,SC2154 # _mr_hostname can't be found by shellcheck
 	alias monorail_gradient="_mr_hostname=$_mr_hostname MONORAIL_CONFIG=$MONORAIL_CONFIG MONORAIL_DIR=$MONORAIL_DIR sh $MONORAIL_DIR/scripts/gradient.sh"
-	# shellcheck disable=SC2139
+	# shellcheck disable=SC2139,SC2154 # _mr_hostname can't be found by shellcheck
 	alias monorail_image="_mr_hostname=$_mr_hostname MONORAIL_CONFIG=$MONORAIL_CONFIG MONORAIL_DIR=$MONORAIL_DIR sh $MONORAIL_DIR/scripts/image.sh"
-	# shellcheck disable=SC2139
+	# shellcheck disable=SC2139,SC2154 # _mr_hostname can't be found by shellcheck
 	alias monorail_textgradient="_mr_hostname=$_mr_hostname MONORAIL_CONFIG=$MONORAIL_CONFIG MONORAIL_DIR=$MONORAIL_DIR sh $MONORAIL_DIR/scripts/gradient.sh --text"
 	# shellcheck disable=SC2139
 	alias rgb="sh $MONORAIL_DIR/scripts/rgb.sh"

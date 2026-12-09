@@ -3,7 +3,7 @@
 [[ $HOSTNAME ]]||HOSTNAME=$(hostname)
 [[ $XDG_RUNTIME_DIR ]]||XDG_RUNTIME_DIR=$(mktemp -d)
 _mr_hostname=${HOSTNAME%%.*}
-if [[ $CRAFT_STATE_DIR$TMUX$SSH_CLIENT || -e /.dockerenv || -e /run/containerenv ]];then
+[[ $CRAFT_STATE_DIR$TMUX$SSH_CLIENT || -e /.dockerenv || -e /run/containerenv ]]&&{
 [[ $CRAFT_STATE_DIR ]]&&_mr_hostname=snapcraft
 [[ -e /.dockerenv ]]&&_mr_hostname=docker
 [[ -e /run/containerenv ]]&&_mr_hostname=podman
@@ -11,14 +11,14 @@ _mr_b=1
 _mr_c(){
 _mr_J="$_mr_J on $_mr_hostname"
 }
-fi
+}
 setopt KSH_ARRAYS
 setopt prompt_subst
 _mr_hostname=${_mr_hostname:l}
 _mr_t=
 preexec(){
 {
-[[ $(fc -l -1) == $_mr_t ]]&&return
+[[ $(fc -l -1) == "$_mr_t" ]]&&return
 _mr_t=$(fc -l -1)
 local B N C=${1/\\\a/\\\\\a}
 C=${C/\\\b/\\\\\b}
@@ -116,8 +116,8 @@ unset _mr_F
 }
 [[ $MONORAIL_CONFIG ]]||MONORAIL_CONFIG=$HOME/.config/monorail
 monorail_name(){
-unset NAME
-[[ $1 ]]&&NAME="$*"
+unset _mr_d
+[[ $1 ]]&&_mr_d="$*"
 }
 precmd(){
 {
@@ -125,7 +125,7 @@ if [[ $_mr_u ]];then
 [[ $BLE_ATTACHED ]]||LC_MESSAGES=C LC_ALL=C stty echo
 printf 1 >"$_mr_l"
 local T U V W X m=$((SECONDS-_mr_s))
-if [[ $_mr_r ]]&&[[ $m -gt ${MONORAIL_TIMEOUT-30} ]];then
+[[ $_mr_r && $m -gt ${MONORAIL_TIMEOUT-30} ]]&&{
 T=$((m%3600))
 U=$((m/3600))
 V=$((T/60))
@@ -139,7 +139,7 @@ echo "$X"
 (exec notify-send -a "Completed $_mr_i" -i terminal "$_mr_i" "Command took $X"&)
 (exec mplayer -quiet /usr/share/sounds/gnome/default/alerts/glass.ogg >&-&)
 _mr_m=1
-fi
+}
 unset _mr_r
 local M=$?
 printf "%$((COLUMNS-1))s\\r"
@@ -150,7 +150,7 @@ if [[ -z $_mr_j ]];then
 _mr_g=1
 _mr_h=0
 unset _mr_n
-elif [[ $_mr_j == $_mr_k ]];then
+elif [[ $_mr_j == "$_mr_k" ]];then
 if [[ -z $_mr_g ]]&&[[ $M == 0 ]]&&[[ -z $_mr_n ]];then
 case $_mr_h in
 0)ls
@@ -176,12 +176,12 @@ _mr_h=0
 fi
 unset _mr_n
 _mr_j=$_mr_k
-trap "_mr_n=1;echo -n" INT
-trap "_mr_n=1;echo -n" ERR
+trap "_mr_n=1" INT
+trap "_mr_n=1" ERR
 else
-alias for='_mr_G=1;for'
-alias while='_mr_G=1;while'
-alias until='_mr_G=1;until'
+alias for=_mr_G=1\;for
+alias while=_mr_G=1\;while
+alias until=_mr_G=1\;until
 _mr_u=1
 fi
 if [[ $_mr_m ]];then
@@ -194,13 +194,13 @@ case $PWD in
 *)local x y=$PWD
 y=
 while [[ $x ]];do
-if [[ -d $x/.repo ]];then
+[[ -d $x/.repo ]]&&{
 y=1
 break
-fi
+}
 x="${x%/*}"
 done
-if [[ -z $_mr_v ]];then
+[[ -z $_mr_v ]]&&{
 local u=$PWD
 while [[ $u ]];do
 if [[ -e $u/.git ]]&&[[ -e /usr/lib/git-core/git-sh-prompt ]];then
@@ -209,7 +209,7 @@ _mr_v=1
 fi
 u=${u%/*}
 done
-fi
+}
 _mr_p=$(_TITLE(){
 shift
 "$@"
@@ -254,13 +254,13 @@ fi
 esac
 fi
 _mr_J="${_mr_F-$B}  ${_mr_E-$Q}"
-[[ $PWD != $HOME ]]&&[[ $_mr_b ]]&&_mr_c
+[[ $PWD != "$HOME" ]]&&[[ $_mr_b ]]&&_mr_c
 fi
 local z="${PWD##*/}"
 [[ $z ]]||z=/
 case $PWD in
-"$HOME")z="~";;
-*)z="${NAME-$z}"
+"$HOME")z=\~;;
+*)z="${_mr_d-$z}"
 esac
 local b=" $z$_mr_p " d=()
 b=${b//\.\.\./$'\xe2\x80\xa6'}
@@ -269,9 +269,9 @@ for ((i=0; i<${#b}; i++));do
 d[i]=${b[i]}
 done
 local w D E F G e=${#d[@]}
-if [[ $_mr_o != $COLUMNS$b ]];then
+[[ $_mr_o != $COLUMNS$b ]]&&{
 unset _mr_o _mr_r
-if [[ ! -f $MONORAIL_CONFIG/colors-$_mr_hostname.conf ]];then
+[[ -f $MONORAIL_CONFIG/colors-$_mr_hostname.conf ]]||{
 if [[ -f $MONORAIL_DIR/gradients/Default.conf ]];then
 if [[ $(gsettings get org.gnome.desktop.interface color-scheme) == prefer-dark ]];then
 LC_ALL=C LC_MESSAGES=C \cat "$MONORAIL_DIR"/colors/DefaultDark.conf "$MONORAIL_DIR"/gradients/Default.conf >"$MONORAIL_CONFIG/colors-$_mr_hostname".conf
@@ -286,9 +286,9 @@ monorail: warning: Monorail was not found in $MONORAIL_DIR.
                      2. rm -rf $MONORAIL_CONFIG
                      3. Restart terminal." >/dev/tty
 fi
-fi
+}
 _mr_e=()
-local i=0 v="" p="" r c=
+local i=0 v= p= r c=
 . "$MONORAIL_CONFIG/colors-$_mr_hostname".conf
 if [[ -z $c || $TERM == linux ]];then
 v=$'\e[0m'
@@ -306,7 +306,7 @@ PS1=
 fi
 PS1+=$'\e[?7l\e]0;$_mr_J\a\e[0m\r'"$v
 $c%{"$'\r\e['$((${#b}+1))C$'\e[?7h\e[?25h\e[0m'"%}"
-fi
+}
 unset _mr_G
 [[ ${_mr_e[17]} ]]&&printf "\e[?25l\e[${COLUMNS}C\e]11;#${_mr_e[17]}\a\e]10;#${_mr_e[16]}\a\e]4;0;#${_mr_e[0]}\a\e]4;1;#${_mr_e[1]}\a\e]4;2;#${_mr_e[2]}\a\e]4;3;#${_mr_e[3]}\a\e]4;4;#${_mr_e[4]}\a\e]4;5;#${_mr_e[5]}\a\e]4;6;#${_mr_e[6]}\a\e]4;7;#${_mr_e[7]}\a\e]4;8;#${_mr_e[8]}\a\e]4;9;#${_mr_e[9]}\a\e]4;12;#${_mr_e[12]}\a\e]4;13;#${_mr_e[13]}\a\e]4;14;#${_mr_e[14]}\a\e]4;15;#${_mr_e[15]}\a\r"
 } 2>/dev/null
@@ -316,7 +316,7 @@ _TITLE(){
 R="$*"
 if [[ $_mr_r ]];then
 R+=" in ${PWD##*/} at $(LC_MESSAGES=C LC_ALL=C date +%H:%M)"
-elif [[ $PWD == $HOME ]];then
+elif [[ $PWD == "$HOME" ]];then
 :
 else
 R+=" in ${PWD##*/}"
@@ -334,9 +334,9 @@ unset _mr_r
 _ICON(){
 local B="$1"
 shift
-if [[ -z ${FUNCNAME[1]} || ${FUNCNAME[1]} == _NO_MEASURE ]];then
-local Y="$1"
-(case $Y in
+[[ -z ${FUNCNAME[1]} || ${FUNCNAME[1]} == _NO_MEASURE ]]&&{
+(Y="$1"
+case $Y in
 _*)shift
 esac
 Y="$1"
@@ -355,10 +355,10 @@ else
 _TITLE "${_mr_F-$B}  ${Z##*/}"
 fi) &> \
 /dev/null
-fi
+}
 "$@"
 }
-trap "unset _mr_o" WINCH
+trap unset\ _mr_o WINCH
 _LOW_PRIO(){
 if type -P chrt&&type -P ionice&&type -P ionice;then
 _LOW_PRIO(){
@@ -394,7 +394,7 @@ computer)_mr_f[16]=$1;;
 system)_mr_f[17]=$1;;
 snapcraft)_mr_f[18]=$1;;
 pictures)_mr_f[19]=$1;;
-*)echo "ERROR: not supported value: $2" >/dev/tty
+*)echo "$2: invalid icon" >/dev/tty
 esac
 }
 _monorail_cmd_interactive(){
@@ -419,9 +419,9 @@ case $RANDOM in
 *3)s="YES – DEFINITELY.";;
 *4)s="YOU MAY RELY ON IT.";;
 *5)s="AS I SEE IT, YES.";;
-*6)s="MOST LIKELY.";;
-*7)s="OUTLOOK GOOD.";;
-*8)s="YES.";;
+*6)s=MOST\ LIKELY.;;
+*7)s=OUTLOOK\ GOOD.;;
+*8)s=YES.;;
 *)s="SIGNS POINT TO YES."
 esac
 ;;
@@ -435,7 +435,7 @@ esac
 *6)s="MY REPLY IS NO.";;
 *7)s="MY SOURCES SAY NO.";;
 *8)s="OUTLOOK NOT SO GOOD.";;
-*)s="VERY DOUBTFUL."
+*)s=VERY\ DOUBTFUL.
 esac
 esac
 while [[ $i -lt $((COLUMNS/2-${#s}/2)) ]];do
@@ -467,10 +467,10 @@ esac
 *)MONORAIL_COMPAT=1
 esac
 fi
-[[ $MONORAIL_COMPAT ]]&&if [[ ! $MONORAIL_DISABLE_COMPAT ]];then
+[[ $MONORAIL_COMPAT && ! $MONORAIL_DISABLE_COMPAT ]]&&{
 unalias git >/dev/null 2>/dev/null
 . "$MONORAIL_DIR/monorail.sh"
-fi
+}
 alias monorail_color="_mr_hostname=$_mr_hostname MONORAIL_CONFIG=$MONORAIL_CONFIG MONORAIL_DIR=$MONORAIL_DIR sh $MONORAIL_DIR/scripts/color.sh"
 alias monorail_gradient="_mr_hostname=$_mr_hostname MONORAIL_CONFIG=$MONORAIL_CONFIG MONORAIL_DIR=$MONORAIL_DIR sh $MONORAIL_DIR/scripts/gradient.sh"
 alias monorail_image="_mr_hostname=$_mr_hostname MONORAIL_CONFIG=$MONORAIL_CONFIG MONORAIL_DIR=$MONORAIL_DIR sh $MONORAIL_DIR/scripts/image.sh"

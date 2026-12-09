@@ -39,6 +39,7 @@ cat "$SRC" |
 		-e 's/glob__title_ovveride/_mr_a/g' \
 		-e 's/glob__has_suffix/_mr_b/g' \
 		-e 's/glob__suffix/_mr_c/g' \
+		-e 's/glob__name/_mr_d/g' \
 		-e 's/glob__colors/_mr_e/g' \
 		-e 's/glob__icons/_mr_f/g' \
 		-e 's/glob__cr_first/_mr_g/g' \
@@ -157,6 +158,7 @@ cat "$SRC" |
 		-e 's/glob__title_ovveride/_mr_a/g' \
 		-e 's/glob__has_suffix/_mr_b/g' \
 		-e 's/glob__suffix/_mr_c/g' \
+		-e 's/glob__name/_mr_d/g' \
 		-e 's/glob__colors/_mr_e/g' \
 		-e 's/glob__icons/_mr_f/g' \
 		-e 's/glob__cr_first/_mr_g/g' \

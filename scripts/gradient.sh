@@ -21,6 +21,7 @@
 # SOFTWARE.
 
 TEMPDIR=$(mktemp -d)
+# shellcheck disable=SC2154 # _mr_hostname is lowercase but seems to be required to be uppercase for shellcheck to treat it as global env
 cp "${MONORAIL_CONFIG}/colors-${_mr_hostname}.conf" "${TEMPDIR}"/current.conf
 touch "${TEMPDIR}"/current.conf
 DEST="${MONORAIL_CONFIG}/colors-${_mr_hostname}.conf"
