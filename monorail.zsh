@@ -212,7 +212,7 @@ shift
 }
 TERM=dumb GIT_CONFIG_GLOBAL= LC_MESSAGES=C LC_ALL=C __git_ps1 "")
 esac
-local B Q=${PWD##*/}
+local B i Q=${PWD##*/}
 if [[ $y ]];then
 B=${_mr_f[5]}
 elif [[ $_mr_p ]];then

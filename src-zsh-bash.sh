@@ -388,7 +388,7 @@ const_color_cursor=21     #discard_for_all
 					)
 					;;
 				esac
-				local var__icon var__title_base=${PWD##*/}
+				local var__icon i var__title_base=${PWD##*/}
 				if [[ $var__monorail_repo ]]; then
 					var__icon=${glob__icons[const_repo]}
 				elif [[ $glob__git_ps1 ]]; then
