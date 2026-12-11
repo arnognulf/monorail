@@ -1,6 +1,5 @@
 {
 [[ $MONORAIL_DIR ]]||MONORAIL_DIR=$HOME/.local/share/monorail
-[[ $HOSTNAME ]]||HOSTNAME=$(hostname)
 [[ $XDG_RUNTIME_DIR ]]||XDG_RUNTIME_DIR=$(mktemp -d)
 _mr_hostname=${HOSTNAME%%.*}
 [[ $CRAFT_STATE_DIR$TMUX$SSH_CLIENT || -e /.dockerenv || -e /run/containerenv ]]&&{
@@ -93,9 +92,9 @@ preexec(){
 _mr_I=1
 return
 }
-[[ $(fc -l -1) == "$_mr_t" ]]&&return
-_mr_t=$(fc -l -1)
-local B N C=${1/\\\a/\\\\\a}
+local B N b C=${1/\\\a/\\\\\a} var__cur_cmd=$(fc -l -1)
+[[ $var__cur_cmd == "$_mr_t" ]]&&return
+_mr_t=$var__cur_cmd
 C=${C/\\\b/\\\\\b}
 C=${C/\\\c/\\\\\c}
 C=${C/\\\d/\\\\\d}
@@ -130,7 +129,8 @@ N=${_mr_i%% *}
 N=${N%%;*}
 _mr_r=1
 _mr_s=$SECONDS
-_mr_J+=" in ${PWD##*/} at $(LC_MESSAGES=C LC_ALL=C date +%H:%M)"
+printf -v b '%(%H:%M)T\n' -1
+_mr_J+=" in ${PWD##*/} at $b"
 p=$'\e]0;'$_mr_J$'\a'
 [[ $_mr_b ]]&&_mr_c
 _mr_l=$XDG_RUNTIME_DIR/mr$RANDOM-$SECONDS
@@ -169,7 +169,7 @@ D=${w%%;*}
 E=${w#*;}
 F=${E%%;*}
 G=${E##*;}
-r=$(printf %.2x%.2x%.2x "$D" "$F" "$G")
+printf -v r %.2x%.2x%.2x "$D" "$F" "$G"
 }
 _monorail_textgradient(){
 t=("$@")
@@ -195,7 +195,7 @@ precmd(){
 if [[ $_mr_u ]];then
 [[ $BLE_ATTACHED ]]||LC_MESSAGES=C LC_ALL=C stty echo
 printf 1 >"$_mr_l"
-local T U V W X m=$((SECONDS-_mr_s))
+local T U V W b X m=$((SECONDS-_mr_s))
 [[ $_mr_r && $m -gt ${MONORAIL_TIMEOUT-30} ]]&&{
 T=$((m%3600))
 U=$((m/3600))
@@ -205,7 +205,7 @@ printf "\n\aCommand took "
 X=
 [[ $U -gt 0 ]]&&X=$U"h "
 [[ $V -gt 0 ]]&&X+=$V"m "
-X+=$W"s, finished at "$(LC_MESSAGES=C LC_ALL=C date +%H:%M).
+printf -v b '%(%H:%M)T\n' -1
 echo "$X"
 (exec notify-send -a "Completed $_mr_i" -i terminal "$_mr_i" "Command took $X"&)
 (exec mplayer -quiet /usr/share/sounds/gnome/default/alerts/glass.ogg >&-&)

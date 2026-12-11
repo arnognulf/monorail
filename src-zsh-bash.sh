@@ -32,7 +32,7 @@ const_color_cursor=21     #discard_for_all
 	# the monorail dir is hardcoded to simplify installation instructions
 	# for XDG compliance, the user may set MONORAIL_DIR=$XDG_LOCAL_SHARE/monorail and MONORAIL_CONFIG=$XDG_CONFIG_HOME/monorail
 	[[ $MONORAIL_DIR ]] || MONORAIL_DIR=$HOME/.local/share/monorail
-	[[ $HOSTNAME ]] || HOSTNAME=$(hostname)
+	[[ $HOSTNAME ]] || HOSTNAME=$(hostname) #keep_for_zsh
 	[[ $XDG_RUNTIME_DIR ]] || XDG_RUNTIME_DIR=$(mktemp -d)
 	_mr_hostname=${HOSTNAME%%.*}
 	[[ $CRAFT_STATE_DIR$TMUX$SSH_CLIENT || -e /.dockerenv || -e /run/containerenv ]] && {
@@ -142,9 +142,10 @@ const_color_cursor=21     #discard_for_all
 			}                                                                                                    #keep_for_bash
 
 			# TODO: report and move to bash-preexec: SIGWINCH causes preexec to run again
-			[[ $(fc -l -1) = "$glob__prev_cmd" ]] && return
-			glob__prev_cmd=$(fc -l -1)
-			local var__icon var__cmd var__escaped_command=${1/\\\a/\\\\\a}
+			# shellcheck disable=SC2155 # do not care if `fc` does not return success
+			local var__icon var__cmd var__time var__escaped_command=${1/\\\a/\\\\\a} var__cur_cmd=$(fc -l -1)
+			[[ $var__cur_cmd = "$glob__prev_cmd" ]] && return
+			glob__prev_cmd=$var__cur_cmd
 			var__escaped_command=${var__escaped_command/\\\b/\\\\\b}
 			var__escaped_command=${var__escaped_command/\\\c/\\\\\c}
 			var__escaped_command=${var__escaped_command/\\\d/\\\\\d}
@@ -179,7 +180,9 @@ const_color_cursor=21     #discard_for_all
 			var__cmd=${var__cmd%%;*}
 			glob__measure=1
 			glob__start_seconds=$SECONDS
-			glob__title+=" in ${PWD##*/} at $(LC_MESSAGES=C LC_ALL=C date +%H:%M)"
+			printf -v var__time '%(%H:%M)T\n' -1                                   #keep_for_bash
+			glob__title+=" in ${PWD##*/} at $var__time"                            #keep_for_bash
+			glob__title+=" in ${PWD##*/} at $(LC_MESSAGES=C LC_ALL=C date +%H:%M)" #keep_for_zsh
 			var__monorail_title_formatted=$'\e]0;'$glob__title$'\a'
 			[[ $glob__has_suffix ]] && glob__suffix
 			glob__delayed_title=$XDG_RUNTIME_DIR/mr$RANDOM-$SECONDS
@@ -252,7 +255,7 @@ const_color_cursor=21     #discard_for_all
 		var__rgb_cur_gb=${var__rgb_cur_color#*;}
 		var__rgb_cur_g=${var__rgb_cur_gb%%;*}
 		var__rgb_cur_b=${var__rgb_cur_gb##*;}
-		var__hex_cursor_color=$(printf %.2x%.2x%.2x "$var__rgb_cur_r" "$var__rgb_cur_g" "$var__rgb_cur_b")
+		printf -v var__hex_cursor_color %.2x%.2x%.2x "$var__rgb_cur_r" "$var__rgb_cur_g" "$var__rgb_cur_b"
 	}
 	_monorail_textgradient() {
 		var__prompt_text_lut=("$@")
@@ -280,7 +283,7 @@ const_color_cursor=21     #discard_for_all
 				# enable stty echo in case some command has disabled it up
 				[[ $BLE_ATTACHED ]] || LC_MESSAGES=C LC_ALL=C stty echo
 				printf 1 >"$glob__delayed_title"
-				local var__seconds_m var__duration_h var__duration_m var__duration_s var__duration var__diff=$((SECONDS - glob__start_seconds))
+				local var__seconds_m var__duration_h var__duration_m var__duration_s var__time var__duration var__diff=$((SECONDS - glob__start_seconds))
 				[[ $glob__measure && $var__diff -gt ${MONORAIL_TIMEOUT-30} ]] && {
 					var__seconds_m=$((var__diff % 3600))
 					var__duration_h=$((var__diff / 3600))
@@ -290,7 +293,9 @@ const_color_cursor=21     #discard_for_all
 					var__duration=
 					[[ $var__duration_h -gt 0 ]] && var__duration=$var__duration_h"h "
 					[[ $var__duration_m -gt 0 ]] && var__duration+=$var__duration_m"m "
-					var__duration+=$var__duration_s"s, finished at "$(LC_MESSAGES=C LC_ALL=C date +%H:%M).
+					printf -v var__time '%(%H:%M)T\n' -1                                                   #keep_for_bash
+					var__duration+=$var__duration_s"s, finished at $var__time."                            #keep_for_zsh
+					var__duration+=$var__duration_s"s, finished at "$(LC_MESSAGES=C LC_ALL=C date +%H:%M). #keep_for_zsh
 					echo "$var__duration"
 					(exec notify-send -a "Completed $glob__timer_cmd" -i terminal "$glob__timer_cmd" "Command took $var__duration" &)
 					(exec mplayer -quiet /usr/share/sounds/gnome/default/alerts/glass.ogg >&- &)
