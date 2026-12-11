@@ -288,7 +288,7 @@ const_color_cursor=21     #discard_for_all
 					[[ $var__duration_h -gt 0 ]] && var__duration=$var__duration_h"h "
 					[[ $var__duration_m -gt 0 ]] && var__duration+=$var__duration_m"m "
 					printf -v var__time '%(%H:%M)T' -1                                                     #keep_for_bash
-					var__duration+=$var__duration_s"s, finished at $var__time."                            #keep_for_zsh
+					var__duration+=$var__duration_s"s, finished at $var__time."                            #keep_for_bash
 					var__duration+=$var__duration_s"s, finished at "$(LC_MESSAGES=C LC_ALL=C date +%H:%M). #keep_for_zsh
 					echo "$var__duration"
 					(exec notify-send -a "Completed $glob__timer_cmd" -i terminal "$glob__timer_cmd" "Command took $var__duration" &)

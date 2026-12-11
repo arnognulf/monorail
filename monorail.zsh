@@ -124,7 +124,6 @@ W=$((T%60))
 printf "\n\aCommand took "
 [[ $U -gt 0 ]]&&X=$U"h "
 [[ $V -gt 0 ]]&&X+=$V"m "
-X+=$W"s, finished at $b."
 X+=$W"s, finished at "$(LC_MESSAGES=C LC_ALL=C date +%H:%M).
 echo "$X"
 (exec notify-send -a "Completed $_mr_i" -i terminal "$_mr_i" "Command took $X"&)

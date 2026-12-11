@@ -201,6 +201,7 @@ printf "\n\aCommand took "
 [[ $U -gt 0 ]]&&X=$U"h "
 [[ $V -gt 0 ]]&&X+=$V"m "
 printf -v b '%(%H:%M)T' -1
+X+=$W"s, finished at $b."
 echo "$X"
 (exec notify-send -a "Completed $_mr_i" -i terminal "$_mr_i" "Command took $X"&)
 (exec mplayer -quiet /usr/share/sounds/gnome/default/alerts/glass.ogg >&-&)
