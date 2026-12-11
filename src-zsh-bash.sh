@@ -458,10 +458,10 @@ const_color_cursor=21     #discard_for_all
 						# shellcheck disable=SC2059 # keep printf compact
 						printf "\
 monorail: warning: Monorail was not found in $MONORAIL_DIR.
-                   Do this to make colors and gradients work:
-                     1. Move monorail directory to $MONORAIL_DIR
-                     2. rm -rf $MONORAIL_CONFIG
-                     3. Restart terminal." >/dev/tty
+\t\tDo this to make colors and gradients work:
+\t\t\t1. Move monorail directory to $MONORAIL_DIR
+\t\t\t2. rm -rf $MONORAIL_CONFIG
+\t\t\t3. Restart terminal." >/dev/tty
 					fi
 				}
 				glob__colors=()
