@@ -483,15 +483,16 @@ __git_ps1(){ :;}
 _mr_q(){
 local s="SIGNS POINT TO YES." i=0 A=
 case $RANDOM in
-?[0-4]*|*0)s="IT IS CERTAIN.";;
-?[0-4]*|*1)s="IT IS DECIDEDLY SO.";;
-?[0-4]*|*2)s="WITHOUT A DOUBT.";;
-?[0-4]*|*3)s="YES – DEFINITELY.";;
-?[0-4]*|*4)s="YOU MAY RELY ON IT.";;
-?[0-4]*|*5)s="AS I SEE IT, YES.";;
-?[0-4]*|*6)s=MOST\ LIKELY.;;
-?[0-4]*|*7)s=OUTLOOK\ GOOD.;;
-?[0-4]*|*8)s=YES.
+*[0-4])case $RANDOM in
+*0)s="IT IS CERTAIN.";;
+*1)s="IT IS DECIDEDLY SO.";;
+*2)s="WITHOUT A DOUBT.";;
+*3)s="YES – DEFINITELY.";;
+*4)s="YOU MAY RELY ON IT.";;
+*5)s="AS I SEE IT, YES.";;
+*6)s=MOST\ LIKELY.;;
+*7)s=OUTLOOK\ GOOD.;;
+*8)s=YES.
 esac
 ;;
 *)case $RANDOM in
