@@ -32,9 +32,9 @@ const_color_cursor=21     #discard_for_all
 	# the monorail dir is hardcoded to simplify installation instructions
 	# for XDG compliance, the user may set MONORAIL_DIR=$XDG_LOCAL_SHARE/monorail and MONORAIL_CONFIG=$XDG_CONFIG_HOME/monorail
 	[[ $MONORAIL_DIR ]] || MONORAIL_DIR=$HOME/.local/share/monorail
-	[[ $HOSTNAME ]] || HOSTNAME=$(hostname) #keep_for_zsh
 	[[ $XDG_RUNTIME_DIR ]] || XDG_RUNTIME_DIR=$(mktemp -d)
-	_mr_hostname=${HOSTNAME%%.*}
+	_mr_hostname=${HOSTNAME%%.*} #keep_for_bash
+	_mr_hostname=${HOST%%.*} #keep_for_zsh
 	[[ $CRAFT_STATE_DIR$TMUX$SSH_CLIENT || -e /.dockerenv || -e /run/containerenv ]] && {
 		[[ $CRAFT_STATE_DIR ]] && _mr_hostname=snapcraft
 		[[ -e /.dockerenv ]] && _mr_hostname=docker
