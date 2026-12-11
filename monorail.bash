@@ -162,11 +162,7 @@ c+="\["$'\e[48;2;'${!j}m$'\e'"[38;2;${t[$((${#t[*]}*i/$((COLUMNS+1))))]}m\]${d[i
 i=$((i+1))
 done
 i=0
-if [[ $MONORAIL_NOBAR ]];then
-c+="\["$'\e'"[0m\] "
-else
-c+="\["$'\e'"[0;8m\]|"
-fi
+[[ $MONORAIL_NOBAR ]]&&c+="\["$'\e'"[0m\] "||c+="\["$'\e'"[0;8m\]|"
 j=$(($#*$((e+1))/$((COLUMNS+1))))
 w=${!j}
 D=${w%%;*}
@@ -279,10 +275,10 @@ done
 [[ -z $_mr_v ]]&&{
 local u=$PWD
 while [[ $u ]];do
-if [[ -e $u/.git ]]&&[[ -e /usr/lib/git-core/git-sh-prompt ]];then
+[[ -e $u/.git ]]&&[[ -e /usr/lib/git-core/git-sh-prompt ]]&&{
 . /usr/lib/git-core/git-sh-prompt
 _mr_v=1
-fi
+}
 u=${u%/*}
 done
 }
@@ -366,14 +362,14 @@ fi
 _mr_e=()
 local i=0 v= p= r c=
 . "$MONORAIL_CONFIG/colors-$_mr_hostname".conf
-if [[ -z $c || $TERM == linux ]];then
+[[ -z $c || $TERM == linux ]]&&{
 v=$'\e[0m'
 while [[ $i -lt $COLUMNS ]];do
 v+=_
 i=$((i+1))
 done
 c="\["$'\e[0;7m'"\]$b\["$'\e[0m'"\]"
-fi
+}
 _mr_o="$COLUMNS$b"
 if [[ $r ]];then
 PS1="\e]12;#$r\a"

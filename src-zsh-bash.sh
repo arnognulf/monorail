@@ -243,11 +243,7 @@ const_color_cursor=21     #discard_for_all
 		# This is not normally visible if your terminal supports "invisible SGR8" `^[8m`
 		# Notably PuTTY, Kitty, rxvt-unicode and zutty does not support these.
 		# In this case the horizontal bar is colored with background color.
-		if [[ $MONORAIL_NOBAR ]]; then
-			var__monorail_text_formatted+="@PROMPT_PREHIDE@"$'\e'"[0m@PROMPT_POSTHIDE@ "
-		else
-			var__monorail_text_formatted+="@PROMPT_PREHIDE@"$'\e'"[0;8m@PROMPT_POSTHIDE@|"
-		fi
+		[[ $MONORAIL_NOBAR ]] && var__monorail_text_formatted+="@PROMPT_PREHIDE@"$'\e'"[0m@PROMPT_POSTHIDE@ " || var__monorail_text_formatted+="@PROMPT_PREHIDE@"$'\e'"[0;8m@PROMPT_POSTHIDE@|"
 		j=$(($# * $((var__monorail_text_array_len + 1)) / $((COLUMNS + 1))))
 		var__rgb_cur_color=${!j}                                                                  #keep_for_bash
 		var__rgb_cur_color=${var__prompt_lut[$((${#var__prompt_lut[*]} * i / $((COLUMNS + 1))))]} #keep_for_zsh
@@ -368,10 +364,10 @@ const_color_cursor=21     #discard_for_all
 					[[ -z $glob__git_loaded ]] && {
 						local var__dir=$PWD
 						while [[ $var__dir ]]; do
-							if [[ -e $var__dir/.git ]] && [[ -e /usr/lib/git-core/git-sh-prompt ]]; then
+							[[ -e $var__dir/.git ]] && [[ -e /usr/lib/git-core/git-sh-prompt ]] && {
 								. /usr/lib/git-core/git-sh-prompt
 								glob__git_loaded=1
-							fi
+							}
 							var__dir=${var__dir%/*}
 						done
 					}
@@ -476,14 +472,14 @@ monorail: warning: Monorail was not found in $MONORAIL_DIR.
 				# here _monorail_gradient _monorail_textgradient _monorail_colors are called
 				# shellcheck source=scripts/dummy.conf
 				. "$MONORAIL_CONFIG/colors-$_mr_hostname".conf
-				if [[ -z $var__monorail_text_formatted || $TERM = linux ]]; then
+				[[ -z $var__monorail_text_formatted || $TERM = linux ]] && {
 					var__monorail_line=$'\e[0m'
 					while [[ $i -lt $COLUMNS ]]; do
 						var__monorail_line+=_
 						i=$((i + 1))
 					done
 					var__monorail_text_formatted="@PROMPT_PREHIDE@"$'\e[0;7m'"@PROMPT_POSTHIDE@$var__monorail_text@PROMPT_PREHIDE@"$'\e[0m'"@PROMPT_POSTHIDE@"
-				fi
+				}
 
 				glob__cache="$COLUMNS$var__monorail_text"
 				if [[ $var__hex_cursor_color ]]; then
