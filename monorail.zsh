@@ -47,8 +47,7 @@ C=${C/\\\y/\\\\\y}
 C=${C/\\\z/\\\\\z}
 C=${C/\\\033/<ESC>}
 _mr_i=${C/\\\007/<BEL>}
-B=${_mr_f[15]}
-_mr_J="$B  $_mr_i"
+_mr_J="${_mr_f[15]}  $_mr_i"
 [[ $_mr_b ]]&&_mr_c
 N=${_mr_i%% *}
 N=${N%%;*}
@@ -113,6 +112,7 @@ unset _mr_d
 precmd(){
 {
 if [[ $_mr_u ]];then
+local M=$?
 [[ $BLE_ATTACHED ]]||LC_MESSAGES=C LC_ALL=C stty echo
 echo >"$_mr_l"
 local T U V W b X= m=$((SECONDS-_mr_s))
@@ -131,7 +131,6 @@ echo "$X"
 _mr_m=1
 }
 unset _mr_r
-local M=$?
 printf "%$((COLUMNS-1))s\\r"
 HISTCONTROL=
 _mr_k=$(fc -l -1)
@@ -206,7 +205,7 @@ shift
 }
 TERM=dumb GIT_CONFIG_GLOBAL= LC_MESSAGES=C LC_ALL=C __git_ps1 "")
 esac
-local B i Q=${PWD##*/}
+local B Q=${PWD##*/}
 if [[ $y ]];then
 B=${_mr_f[5]}
 elif [[ $_mr_p ]];then
@@ -246,7 +245,7 @@ fi
 _mr_J="${_mr_F-$B}  ${_mr_E-$Q}"
 [[ $PWD != "$HOME" ]]&&[[ $_mr_b ]]&&_mr_c
 fi
-local z="${PWD##*/}"
+local i=0 z="${PWD##*/}"
 [[ $z ]]||z=/
 case $PWD in
 "$HOME")z=\~;;
@@ -255,7 +254,7 @@ esac
 local b=" $z$_mr_p " d=()
 b=${b//\.\.\./$'\xe2\x80\xa6'}
 [[ ${#b} -gt $((COLUMNS/3)) ]]&&b=$' \xe2\x80\xa6'"${b:$((${#b}-$((COLUMNS/3))))}"
-for ((i=0;i<${#b};i++));do
+for ((;i<${#b};i++));do
 d[i]=${b[i]}
 done
 local w D E F G e=${#d[@]}

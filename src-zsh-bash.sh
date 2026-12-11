@@ -173,8 +173,7 @@ const_color_cursor=21     #discard_for_all
 			var__escaped_command=${var__escaped_command/\\\z/\\\\\z}
 			var__escaped_command=${var__escaped_command/\\\033/<ESC>}
 			glob__timer_cmd=${var__escaped_command/\\\007/<BEL>}
-			var__icon=${glob__icons[const_command]}
-			glob__title="$var__icon  $glob__timer_cmd"
+			glob__title="${glob__icons[const_command]}  $glob__timer_cmd"
 			[[ $glob__has_suffix ]] && glob__suffix
 			var__cmd=${glob__timer_cmd%% *}
 			var__cmd=${var__cmd%%;*}
@@ -272,6 +271,7 @@ const_color_cursor=21     #discard_for_all
 	precmd() {
 		{
 			if [[ $glob__launched ]]; then
+				local var__cmd_status=$?
 				# bash line editor (ble.sh) do not like others messing with the tty
 				# enable stty echo in case some command has disabled it up
 				[[ $BLE_ATTACHED ]] || LC_MESSAGES=C LC_ALL=C stty echo
@@ -296,7 +296,6 @@ const_color_cursor=21     #discard_for_all
 					glob__longrunning=1
 				}
 				unset glob__measure
-				local var__cmd_status=$?
 				printf "%$((COLUMNS - 1))s\\r"
 				HISTCONTROL=
 				glob__histcmd_prev=$(fc -l -1)
@@ -381,7 +380,7 @@ const_color_cursor=21     #discard_for_all
 					)
 					;;
 				esac
-				local var__icon i var__title_base=${PWD##*/}
+				local var__icon var__title_base=${PWD##*/}
 				if [[ $var__monorail_repo ]]; then
 					var__icon=${glob__icons[const_repo]}
 				elif [[ $glob__git_ps1 ]]; then
@@ -426,7 +425,7 @@ const_color_cursor=21     #discard_for_all
 				glob__title="${glob__icon_override-${var__icon}}  ${glob__title_override-${var__title_base}}"
 				[[ $PWD != "$HOME" ]] && [[ $glob__has_suffix ]] && glob__suffix
 			fi
-			local var__pwd_basename="${PWD##*/}"
+			local i=0 var__pwd_basename="${PWD##*/}"
 			[[ $var__pwd_basename ]] || var__pwd_basename=/
 			case $PWD in
 			"$HOME") var__pwd_basename=\~ ;;
@@ -436,11 +435,11 @@ const_color_cursor=21     #discard_for_all
 			var__monorail_text=${var__monorail_text//\.\.\./$'\xe2\x80\xa6'}
 			# frequently, the last of the text is the most relevant, cut beginning if too long path
 			[[ ${#var__monorail_text} -gt $((COLUMNS / 3)) ]] && var__monorail_text=$' \xe2\x80\xa6'"${var__monorail_text:$((${#var__monorail_text} - $((COLUMNS / 3))))}"
-			for ((i = 0; i < ${#var__monorail_text}; i++)); do #keep_for_zsh
+			for (( ; i < ${#var__monorail_text}; i++)); do #keep_for_zsh
 				#keep_for_zsh
 				var__monorail_text_array[i]=${var__monorail_text[i]} #keep_for_zsh
 			done                                                  #keep_for_zsh
-			for ((i = 0; i < ${#var__monorail_text}; i++)); do    #keep_for_bash
+			for (( ; i < ${#var__monorail_text}; i++)); do        #keep_for_bash
 				#keep_for_bash
 				var__monorail_text_array[i]=${var__monorail_text:i:1} #keep_for_bash
 			done                                                   #keep_for_bash
