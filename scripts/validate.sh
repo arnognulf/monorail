@@ -121,6 +121,10 @@ cat "$SRC" |
 		-e 's/var__first_non_option/Z/g' \
 		>"${TEMP_BASH}"
 shfmt -mn "${TEMP_BASH}" >monorail.bash || exit 42
+sed -i \
+	-e 's/((i=0; i/((i=0;i/g' \
+	-e 's/; i++))/;i++))/g' \
+	monorail.bash || exit 42
 
 rm -f monorail.zsh
 TEMP_ZSH=$(mktemp)
@@ -240,6 +244,10 @@ cat "$SRC" |
 		-e 's/var__first_non_option/Z/g' \
 		>"${TEMP_ZSH}"
 shfmt -mn "${TEMP_ZSH}" >monorail.zsh || exit 42
+sed -i \
+	-e 's/((i=0; i/((i=0;i/g' \
+	-e 's/; i++))/;i++))/g' \
+	monorail.zsh || exit 42
 
 # do not format monorail.bash
 _SANDBOX shellcheck -x "$SRC"

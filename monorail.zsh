@@ -261,7 +261,7 @@ esac
 local b=" $z$_mr_p " d=()
 b=${b//\.\.\./$'\xe2\x80\xa6'}
 [[ ${#b} -gt $((COLUMNS/3)) ]]&&b=$' \xe2\x80\xa6'"${b:$((${#b}-$((COLUMNS/3))))}"
-for ((i=0; i<${#b}; i++));do
+for ((i=0;i<${#b};i++));do
 d[i]=${b[i]}
 done
 local w D E F G e=${#d[@]}
@@ -464,7 +464,7 @@ esac
 esac
 fi
 [[ $MONORAIL_COMPAT && ! $MONORAIL_DISABLE_COMPAT ]]&&{
-unalias git >/dev/null 2>/dev/null
+unalias git &>/dev/null
 . "$MONORAIL_DIR/monorail.sh"
 }
 alias monorail_color="_mr_hostname=$_mr_hostname MONORAIL_CONFIG=$MONORAIL_CONFIG MONORAIL_DIR=$MONORAIL_DIR sh $MONORAIL_DIR/scripts/color.sh"

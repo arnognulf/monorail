@@ -719,7 +719,7 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 		esac
 	fi
 	[[ $MONORAIL_COMPAT && ! $MONORAIL_DISABLE_COMPAT ]] && {
-		unalias git >/dev/null 2>/dev/null
+		unalias git &>/dev/null
 		. "$MONORAIL_DIR/monorail.sh"
 	}
 	# shellcheck disable=SC2139,SC2154 # _mr_hostname can't be found by shellcheck
