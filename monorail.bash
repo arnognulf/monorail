@@ -153,9 +153,8 @@ for ((;i<COLUMNS;i++));do
 j=$((1+$#*i/$((COLUMNS+1))))
 v+=$'\e'"[38;2;${!j}m"$'\xe2\x96\x81'
 done
-i=0
 [[ $t ]]||t="255;255;255"
-for ((;i<e;i++));do
+for ((i=0;i<e;i++));do
 j=$((1+$#*i/$((COLUMNS+1))))
 c+="\["$'\e[48;2;'${!j}m$'\e'"[38;2;${t[$((${#t[*]}*i/$((COLUMNS+1))))]}m\]${d[i]}"
 done
@@ -482,19 +481,17 @@ mkdir -p "$MONORAIL_CONFIG"
 . "$MONORAIL_CONFIG/settings-$_mr_hostname.conf"||. "$MONORAIL_CONFIG/settings-$_mr_hostname.conf" &>/dev/tty
 __git_ps1(){ :;}
 _mr_q(){
-local s i=0 A=
+local s="SIGNS POINT TO YES." i=0 A=
 case $RANDOM in
-*[0-4])case $RANDOM in
-*0)s="IT IS CERTAIN.";;
-*1)s="IT IS DECIDEDLY SO.";;
-*2)s="WITHOUT A DOUBT.";;
-*3)s="YES – DEFINITELY.";;
-*4)s="YOU MAY RELY ON IT.";;
-*5)s="AS I SEE IT, YES.";;
-*6)s=MOST\ LIKELY.;;
-*7)s=OUTLOOK\ GOOD.;;
-*8)s=YES.;;
-*)s="SIGNS POINT TO YES."
+?[0-4]*|*0)s="IT IS CERTAIN.";;
+?[0-4]*|*1)s="IT IS DECIDEDLY SO.";;
+?[0-4]*|*2)s="WITHOUT A DOUBT.";;
+?[0-4]*|*3)s="YES – DEFINITELY.";;
+?[0-4]*|*4)s="YOU MAY RELY ON IT.";;
+?[0-4]*|*5)s="AS I SEE IT, YES.";;
+?[0-4]*|*6)s=MOST\ LIKELY.;;
+?[0-4]*|*7)s=OUTLOOK\ GOOD.;;
+?[0-4]*|*8)s=YES.
 esac
 ;;
 *)case $RANDOM in

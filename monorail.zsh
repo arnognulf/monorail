@@ -404,7 +404,7 @@ mkdir -p "$MONORAIL_CONFIG"
 . "$MONORAIL_CONFIG/settings-$_mr_hostname.conf"||. "$MONORAIL_CONFIG/settings-$_mr_hostname.conf" &>/dev/tty
 __git_ps1(){ :;}
 _mr_q(){
-local s i=0 A=
+local s="SIGNS POINT TO YES." i=0 A=
 case $RANDOM in
 *[0-4])case $RANDOM in
 *0)s="IT IS CERTAIN.";;
@@ -415,8 +415,7 @@ case $RANDOM in
 *5)s="AS I SEE IT, YES.";;
 *6)s=MOST\ LIKELY.;;
 *7)s=OUTLOOK\ GOOD.;;
-*8)s=YES.;;
-*)s="SIGNS POINT TO YES."
+*8)s=YES.
 esac
 ;;
 *)case $RANDOM in

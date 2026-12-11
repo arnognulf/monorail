@@ -218,9 +218,8 @@ const_color_cursor=21     #discard_for_all
 			j=$((1 + $# * i / $((COLUMNS + 1))))                   #keep_for_bash
 			var__monorail_line+=$'\e'"[38;2;${!j}m"$'\xe2\x96\x81' #keep_for_bash
 		done                                                    #keep_for_bash
-		i=0                                                     #keep_for_bash
 		[[ $var__prompt_text_lut ]] || var__prompt_text_lut="255;255;255"
-		for (( ; i < var__monorail_text_array_len; i++)); do                                                                                                                                                            #keep_for_bash
+		for ((i = 0; i < var__monorail_text_array_len; i++)); do                                                                                                                                                        #keep_for_bash
 			j=$((1 + $# * i / $((COLUMNS + 1))))                                                                                                                                                                           #keep_for_bash
 			var__monorail_text_formatted+="@PROMPT_PREHIDE@"$'\e[48;2;'${!j}m$'\e'"[38;2;${var__prompt_text_lut[$((${#var__prompt_text_lut[*]} * i / $((COLUMNS + 1))))]}m@PROMPT_POSTHIDE@${var__monorail_text_array[i]}" #keep_for_bash
 		done                                                                                                                                                                                                            #keep_for_bash
@@ -657,7 +656,7 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 	. "$MONORAIL_CONFIG/settings-${_mr_hostname}.conf" || . "$MONORAIL_CONFIG/settings-${_mr_hostname}.conf" &>/dev/tty
 	__git_ps1() { :; }
 	glob__magic_shellball() {
-		local var__answer i=0 var__spaces=
+		local var__answer="SIGNS POINT TO YES." i=0 var__spaces=
 		case $RANDOM in
 		*[0-4])
 			case $RANDOM in
@@ -670,7 +669,6 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 			*6) var__answer=MOST\ LIKELY. ;;
 			*7) var__answer=OUTLOOK\ GOOD. ;;
 			*8) var__answer=YES. ;;
-			*) var__answer="SIGNS POINT TO YES." ;;
 			esac
 			;;
 		*) case $RANDOM in
