@@ -76,6 +76,7 @@ cat "$SRC" |
 		-e 's/var__this_command/a/g' \
 		-e 's/var__time/b/g' \
 		-e 's/var__monorail_text_formatted/c/g' \
+		-e 's/var__cur_cmd/d/g' \
 		-e 's/var__monorail_text_array_len/e/g' \
 		-e 's/var__monorail_text_array/d/g' \
 		-e 's/var__monorail_text/b/g' \
@@ -125,6 +126,7 @@ shfmt -mn "${TEMP_BASH}" >monorail.bash || exit 42
 sed -i \
 	-e 's/((i=0; i/((i=0;i/g' \
 	-e 's/; i++))/;i++))/g' \
+	-e 's/(( ; i/((;i/g' \
 	monorail.bash || exit 42
 
 rm -f monorail.zsh
@@ -200,6 +202,7 @@ cat "$SRC" |
 		-e 's/var__this_command/a/g' \
 		-e 's/var__time/b/g' \
 		-e 's/var__monorail_text_formatted/c/g' \
+		-e 's/var__cur_cmd/d/g' \
 		-e 's/var__monorail_text_array_len/e/g' \
 		-e 's/var__monorail_text_array/d/g' \
 		-e 's/var__monorail_text/b/g' \
@@ -248,6 +251,7 @@ cat "$SRC" |
 shfmt -mn "${TEMP_ZSH}" >monorail.zsh || exit 42
 sed -i \
 	-e 's/((i=0; i/((i=0;i/g' \
+	-e 's/(( ; i/((;i/g' \
 	-e 's/; i++))/;i++))/g' \
 	monorail.zsh || exit 42
 

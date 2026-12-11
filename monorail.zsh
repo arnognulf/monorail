@@ -17,9 +17,9 @@ _mr_hostname=${_mr_hostname:l}
 _mr_t=
 preexec(){
 {
-local B N b C=${1/\\\a/\\\\\a} var__cur_cmd=$(fc -l -1)
-[[ $var__cur_cmd == "$_mr_t" ]]&&return
-_mr_t=$var__cur_cmd
+local B N b C=${1/\\\a/\\\\\a} d=$(fc -l -1)
+[[ $d == "$_mr_t" ]]&&return
+_mr_t=$d
 C=${C/\\\b/\\\\\b}
 C=${C/\\\c/\\\\\c}
 C=${C/\\\d/\\\\\d}
@@ -76,15 +76,11 @@ local j i=0
 [[ $t ]]||t="255;255;255"
 o=()
 o=("$@")
-i=0
-while [[ $i -le $COLUMNS ]];do
+for ((i=0;i<COLUMNS;i++));do
 v+=$'\e[38;2;'${o[$((${#o[*]}*i/$((COLUMNS+1))))]}m$'\xe2\x96\x81'
-i=$((i+1))
 done
-i=0
-while [[ $i -lt $e ]];do
+for ((i=0;i<e;i++));do
 c+="%{"$'\e[48;2;'${o[$((${#o[*]}*i/$((COLUMNS+1))))]}m$'\e[38;2;'${t[$((${#t[*]}*i/$((COLUMNS+1))))]}m"%}${d[i]}"
-i=$((i+1))
 done
 [[ $MONORAIL_NOBAR ]]&&c+="%{"$'\e'"[0m%} "||c+="%{"$'\e'"[0;8m%}|"
 j=$(($#*$((e+1))/$((COLUMNS+1))))
@@ -119,14 +115,13 @@ precmd(){
 if [[ $_mr_u ]];then
 [[ $BLE_ATTACHED ]]||LC_MESSAGES=C LC_ALL=C stty echo
 echo >"$_mr_l"
-local T U V W b X m=$((SECONDS-_mr_s))
+local T U V W b X= m=$((SECONDS-_mr_s))
 [[ $_mr_r && $m -gt ${MONORAIL_TIMEOUT-30} ]]&&{
 T=$((m%3600))
 U=$((m/3600))
 V=$((T/60))
 W=$((T%60))
 printf "\n\aCommand took "
-X=
 [[ $U -gt 0 ]]&&X=$U"h "
 [[ $V -gt 0 ]]&&X+=$V"m "
 X+=$W"s, finished at $b."
@@ -288,9 +283,8 @@ local i=0 v= p= r c=
 . "$MONORAIL_CONFIG/colors-$_mr_hostname".conf
 [[ -z $c || $TERM == linux ]]&&{
 v=$'\e[0m'
-while [[ $i -lt $COLUMNS ]];do
+for ((;i<COLUMNS;i++));do
 v+=_
-i=$((i+1))
 done
 c="%{"$'\e[0;7m'"%}$b%{"$'\e[0m'"%}"
 }
@@ -438,9 +432,8 @@ esac
 *)s=VERY\ DOUBTFUL.
 esac
 esac
-while [[ $i -lt $((COLUMNS/2-${#s}/2)) ]];do
+for ((;i<$((COLUMNS/2-${#s}/2));i++));do
 A+=" "
-i=$((i+1))
 done
 echo -e "\e[?25l\e[3A\r\e[K$A$s"
 }

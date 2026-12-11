@@ -214,32 +214,26 @@ const_color_cursor=21     #discard_for_all
 		local j i=0
 
 		# need separate code-paths for bash and zsh as zsh does not support the argument indexing syntax
-		while [[ $i -le $COLUMNS ]]; do                         #keep_for_bash
+		for (( ; i < COLUMNS; i++)); do                         #keep_for_bash
 			j=$((1 + $# * i / $((COLUMNS + 1))))                   #keep_for_bash
 			var__monorail_line+=$'\e'"[38;2;${!j}m"$'\xe2\x96\x81' #keep_for_bash
-			i=$((i + 1))                                           #keep_for_bash
 		done                                                    #keep_for_bash
 		i=0                                                     #keep_for_bash
 		[[ $var__prompt_text_lut ]] || var__prompt_text_lut="255;255;255"
-		while [[ $i -lt $var__monorail_text_array_len ]]; do                                                                                                                                                            #keep_for_bash
+		for (( ; i < var__monorail_text_array_len; i++)); do                                                                                                                                                            #keep_for_bash
 			j=$((1 + $# * i / $((COLUMNS + 1))))                                                                                                                                                                           #keep_for_bash
 			var__monorail_text_formatted+="@PROMPT_PREHIDE@"$'\e[48;2;'${!j}m$'\e'"[38;2;${var__prompt_text_lut[$((${#var__prompt_text_lut[*]} * i / $((COLUMNS + 1))))]}m@PROMPT_POSTHIDE@${var__monorail_text_array[i]}" #keep_for_bash
-			i=$((i + 1))                                                                                                                                                                                                   #keep_for_bash
 		done                                                                                                                                                                                                            #keep_for_bash
 		# here we put all arguments in an array to support zsh
 		# this essentially amounts to 200 variable writes
 		# and then readout of $COLUMNS variables
-		var__prompt_lut=()     #keep_for_zsh
-		var__prompt_lut=("$@") #keep_for_zsh
-		i=0
-		while [[ $i -le $COLUMNS ]]; do                                                                                                                                                                                                                                                  #keep_for_zsh
+		var__prompt_lut=()                                                                                                                                                                                                                                                               #keep_for_zsh
+		var__prompt_lut=("$@")                                                                                                                                                                                                                                                           #keep_for_zsh
+		for ((i = 0; i < COLUMNS; i++)); do                                                                                                                                                                                                                                              #keep_for_zsh
 			var__monorail_line+=$'\e[38;2;'${var__prompt_lut[$((${#var__prompt_lut[*]} * i / $((COLUMNS + 1))))]}m$'\xe2\x96\x81'                                                                                                                                                           #keep_for_zsh
-			i=$((i + 1))                                                                                                                                                                                                                                                                    #keep_for_zsh
 		done                                                                                                                                                                                                                                                                             #keep_for_zsh
-		i=0                                                                                                                                                                                                                                                                              #keep_for_zsh
-		while [[ $i -lt $var__monorail_text_array_len ]]; do                                                                                                                                                                                                                             #keep_for_zsh
+		for ((i = 0; i < var__monorail_text_array_len; i++)); do                                                                                                                                                                                                                         #keep_for_zsh
 			var__monorail_text_formatted+="@PROMPT_PREHIDE@"$'\e[48;2;'${var__prompt_lut[$((${#var__prompt_lut[*]} * i / $((COLUMNS + 1))))]}m$'\e[38;2;'${var__prompt_text_lut[$((${#var__prompt_text_lut[*]} * i / $((COLUMNS + 1))))]}m"@PROMPT_POSTHIDE@${var__monorail_text_array[i]}" #keep_for_zsh
-			i=$((i + 1))                                                                                                                                                                                                                                                                    #keep_for_zsh
 		done                                                                                                                                                                                                                                                                             #keep_for_zsh
 
 		# The invisible vertical bar is added to make the prompt more readable when copied to a chat or text doc.
@@ -284,14 +278,14 @@ const_color_cursor=21     #discard_for_all
 				[[ $BLE_ATTACHED ]] || LC_MESSAGES=C LC_ALL=C stty echo
 				# echo writes a newline, so resulting file will be 1 byte
 				echo >"$glob__delayed_title"
-				local var__seconds_m var__duration_h var__duration_m var__duration_s var__time var__duration var__diff=$((SECONDS - glob__start_seconds))
+				# shellcheck disable=SC1007 # using '' to specify empty string makes code clearer but bigger
+				local var__seconds_m var__duration_h var__duration_m var__duration_s var__time var__duration= var__diff=$((SECONDS - glob__start_seconds))
 				[[ $glob__measure && $var__diff -gt ${MONORAIL_TIMEOUT-30} ]] && {
 					var__seconds_m=$((var__diff % 3600))
 					var__duration_h=$((var__diff / 3600))
 					var__duration_m=$((var__seconds_m / 60))
 					var__duration_s=$((var__seconds_m % 60))
 					printf "\n\aCommand took "
-					var__duration=
 					[[ $var__duration_h -gt 0 ]] && var__duration=$var__duration_h"h "
 					[[ $var__duration_m -gt 0 ]] && var__duration+=$var__duration_m"m "
 					printf -v var__time '%(%H:%M)T' -1                                                     #keep_for_bash
@@ -480,9 +474,8 @@ monorail: warning: Monorail was not found in $MONORAIL_DIR.
 				. "$MONORAIL_CONFIG/colors-$_mr_hostname".conf
 				[[ -z $var__monorail_text_formatted || $TERM = linux ]] && {
 					var__monorail_line=$'\e[0m'
-					while [[ $i -lt $COLUMNS ]]; do
+					for (( ; i < COLUMNS; i++)); do
 						var__monorail_line+=_
-						i=$((i + 1))
 					done
 					var__monorail_text_formatted="@PROMPT_PREHIDE@"$'\e[0;7m'"@PROMPT_POSTHIDE@$var__monorail_text@PROMPT_PREHIDE@"$'\e[0m'"@PROMPT_POSTHIDE@"
 				}
@@ -693,9 +686,8 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 			*) var__answer=VERY\ DOUBTFUL. ;;
 			esac ;;
 		esac
-		while [[ $i -lt $((COLUMNS / 2 - ${#var__answer} / 2)) ]]; do
+		for (( ; i < $((COLUMNS / 2 - ${#var__answer} / 2)); i++)); do
 			var__spaces+=" "
-			i=$((i + 1))
 		done
 		echo -e "\e[?25l\e[3A\r\e[K$var__spaces$var__answer"
 	}
