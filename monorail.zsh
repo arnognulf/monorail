@@ -1,8 +1,7 @@
 {
 [[ $MONORAIL_DIR ]]||MONORAIL_DIR=$HOME/.local/share/monorail
-[[ $HOSTNAME ]]||HOSTNAME=$(hostname)
 [[ $XDG_RUNTIME_DIR ]]||XDG_RUNTIME_DIR=$(mktemp -d)
-_mr_hostname=${HOSTNAME%%.*}
+_mr_hostname=${HOST%%.*}
 [[ $CRAFT_STATE_DIR$TMUX$SSH_CLIENT || -e /.dockerenv || -e /run/containerenv ]]&&{
 [[ $CRAFT_STATE_DIR ]]&&_mr_hostname=snapcraft
 [[ -e /.dockerenv ]]&&_mr_hostname=docker
@@ -119,7 +118,7 @@ precmd(){
 {
 if [[ $_mr_u ]];then
 [[ $BLE_ATTACHED ]]||LC_MESSAGES=C LC_ALL=C stty echo
-printf 1 >"$_mr_l"
+echo >"$_mr_l"
 local T U V W b X m=$((SECONDS-_mr_s))
 [[ $_mr_r && $m -gt ${MONORAIL_TIMEOUT-30} ]]&&{
 T=$((m%3600))
@@ -155,7 +154,7 @@ _mr_h=3
 if \git status >&-;then
 _mr_h=1
 else
-printf "\e[J\n\n"
+echo -e "\e[J\n"
 fi
 ;;
 2)_mr_h=3
@@ -326,6 +325,10 @@ sleep 0.2&&{
 }
 _NO_MEASURE(){
 unset _mr_r
+"$@"
+}
+_NO_TITLE(){
+_mr_G=1
 "$@"
 }
 _ICON(){

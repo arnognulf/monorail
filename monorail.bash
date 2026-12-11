@@ -129,7 +129,7 @@ N=${_mr_i%% *}
 N=${N%%;*}
 _mr_r=1
 _mr_s=$SECONDS
-printf -v b '%(%H:%M)T\n' -1
+printf -v b '%(%H:%M)T' -1
 _mr_J+=" in ${PWD##*/} at $b"
 p=$'\e]0;'$_mr_J$'\a'
 [[ $_mr_b ]]&&_mr_c
@@ -194,7 +194,7 @@ precmd(){
 {
 if [[ $_mr_u ]];then
 [[ $BLE_ATTACHED ]]||LC_MESSAGES=C LC_ALL=C stty echo
-printf 1 >"$_mr_l"
+echo >"$_mr_l"
 local T U V W b X m=$((SECONDS-_mr_s))
 [[ $_mr_r && $m -gt ${MONORAIL_TIMEOUT-30} ]]&&{
 T=$((m%3600))
@@ -205,7 +205,7 @@ printf "\n\aCommand took "
 X=
 [[ $U -gt 0 ]]&&X=$U"h "
 [[ $V -gt 0 ]]&&X+=$V"m "
-printf -v b '%(%H:%M)T\n' -1
+printf -v b '%(%H:%M)T' -1
 echo "$X"
 (exec notify-send -a "Completed $_mr_i" -i terminal "$_mr_i" "Command took $X"&)
 (exec mplayer -quiet /usr/share/sounds/gnome/default/alerts/glass.ogg >&-&)
@@ -229,7 +229,7 @@ _mr_h=3
 if \git status >&-;then
 _mr_h=1
 else
-printf "\e[J\n\n"
+echo -e "\e[J\n"
 fi
 ;;
 2)_mr_h=3
@@ -387,7 +387,8 @@ _TITLE(){
 (: >"$_mr_l"
 R="$*"
 if [[ $_mr_r ]];then
-R+=" in ${PWD##*/} at $(LC_MESSAGES=C LC_ALL=C date +%H:%M)"
+printf -v b '%(%H:%M)T' -1
+R+=" in ${PWD##*/} at $b"
 elif [[ $PWD == "$HOME" ]];then
 :
 else
@@ -401,6 +402,10 @@ sleep 0.2&&{
 }
 _NO_MEASURE(){
 unset _mr_r
+"$@"
+}
+_NO_TITLE(){
+_mr_G=1
 "$@"
 }
 _ICON(){

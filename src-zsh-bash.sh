@@ -34,7 +34,7 @@ const_color_cursor=21     #discard_for_all
 	[[ $MONORAIL_DIR ]] || MONORAIL_DIR=$HOME/.local/share/monorail
 	[[ $XDG_RUNTIME_DIR ]] || XDG_RUNTIME_DIR=$(mktemp -d)
 	_mr_hostname=${HOSTNAME%%.*} #keep_for_bash
-	_mr_hostname=${HOST%%.*} #keep_for_zsh
+	_mr_hostname=${HOST%%.*}     #keep_for_zsh
 	[[ $CRAFT_STATE_DIR$TMUX$SSH_CLIENT || -e /.dockerenv || -e /run/containerenv ]] && {
 		[[ $CRAFT_STATE_DIR ]] && _mr_hostname=snapcraft
 		[[ -e /.dockerenv ]] && _mr_hostname=docker
@@ -180,7 +180,7 @@ const_color_cursor=21     #discard_for_all
 			var__cmd=${var__cmd%%;*}
 			glob__measure=1
 			glob__start_seconds=$SECONDS
-			printf -v var__time '%(%H:%M)T\n' -1                                   #keep_for_bash
+			printf -v var__time '%(%H:%M)T' -1                                     #keep_for_bash
 			glob__title+=" in ${PWD##*/} at $var__time"                            #keep_for_bash
 			glob__title+=" in ${PWD##*/} at $(LC_MESSAGES=C LC_ALL=C date +%H:%M)" #keep_for_zsh
 			var__monorail_title_formatted=$'\e]0;'$glob__title$'\a'
@@ -191,7 +191,7 @@ const_color_cursor=21     #discard_for_all
 				{
 
 					sleep 0.2 && {
-						[[ $glob__nostyling ]] || { [[ -f $glob__delayed_title ]] || printf "$var__monorail_title_formatted" >/dev/tty; }
+						[[ $glob__notitle ]] || { [[ -f $glob__delayed_title ]] || printf "$var__monorail_title_formatted" >/dev/tty; }
 						sleep 1 && for var__delayed_title in "$XDG_RUNTIME_DIR"/mr*; do
 							[[ ${var__delayed_title#*-} -lt ${glob__delayed_title#*-} ]] && /bin/rm -f "$var__delayed_title"
 						done
@@ -282,7 +282,8 @@ const_color_cursor=21     #discard_for_all
 				# bash line editor (ble.sh) do not like others messing with the tty
 				# enable stty echo in case some command has disabled it up
 				[[ $BLE_ATTACHED ]] || LC_MESSAGES=C LC_ALL=C stty echo
-				printf 1 >"$glob__delayed_title"
+				# echo writes a newline, so resulting file will be 1 byte
+				echo >"$glob__delayed_title"
 				local var__seconds_m var__duration_h var__duration_m var__duration_s var__time var__duration var__diff=$((SECONDS - glob__start_seconds))
 				[[ $glob__measure && $var__diff -gt ${MONORAIL_TIMEOUT-30} ]] && {
 					var__seconds_m=$((var__diff % 3600))
@@ -293,7 +294,7 @@ const_color_cursor=21     #discard_for_all
 					var__duration=
 					[[ $var__duration_h -gt 0 ]] && var__duration=$var__duration_h"h "
 					[[ $var__duration_m -gt 0 ]] && var__duration+=$var__duration_m"m "
-					printf -v var__time '%(%H:%M)T\n' -1                                                   #keep_for_bash
+					printf -v var__time '%(%H:%M)T' -1                                                     #keep_for_bash
 					var__duration+=$var__duration_s"s, finished at $var__time."                            #keep_for_zsh
 					var__duration+=$var__duration_s"s, finished at "$(LC_MESSAGES=C LC_ALL=C date +%H:%M). #keep_for_zsh
 					echo "$var__duration"
@@ -320,7 +321,7 @@ const_color_cursor=21     #discard_for_all
 							if \git status >&-; then
 								glob__cr_level=1
 							else
-								printf "\e[J\n\n"
+								echo -e "\e[J\n"
 							fi
 							;;
 						2)
@@ -344,9 +345,9 @@ const_color_cursor=21     #discard_for_all
 				[[ $BASH_VERSION ]] && history -a >&- #keep_for_bash
 
 			else
-				alias for=glob__nostyling=1\;for
-				alias while=glob__nostyling=1\;while
-				alias until=glob__nostyling=1\;until
+				alias for=glob__notitle=1\;for
+				alias while=glob__notitle=1\;while
+				alias until=glob__notitle=1\;until
 				glob__launched=1
 			fi
 			if [[ $glob__longrunning ]]; then
@@ -510,7 +511,7 @@ monorail: warning: Monorail was not found in $MONORAIL_DIR.
 $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} + 1))C$'\e[?7h\e[?25h\e[0m'"@PROMPT_POSTHIDE@"
 
 			}
-			unset glob__nostyling
+			unset glob__notitle
 			# ${array[0]} and ${array} is equivalent in bash, not so in zsh
 			# shellcheck disable=SC2059 # keep printf compact
 			[[ ${glob__colors[const_color_background]} ]] && printf "\e[?25l\e[${COLUMNS}C\e]11;#${glob__colors[const_color_background]}\a\e]10;#${glob__colors[const_color_foreground]}\a\e]4;0;#${glob__colors[0]}\a\e]4;1;#${glob__colors[1]}\a\e]4;2;#${glob__colors[2]}\a\e]4;3;#${glob__colors[3]}\a\e]4;4;#${glob__colors[4]}\a\e]4;5;#${glob__colors[5]}\a\e]4;6;#${glob__colors[6]}\a\e]4;7;#${glob__colors[7]}\a\e]4;8;#${glob__colors[8]}\a\e]4;9;#${glob__colors[9]}\a\e]4;12;#${glob__colors[12]}\a\e]4;13;#${glob__colors[13]}\a\e]4;14;#${glob__colors[14]}\a\e]4;15;#${glob__colors[15]}\a\r" #keep_for_zsh
@@ -524,11 +525,14 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 	}
 	_TITLE() {
 		(
+			# : will create file - but file will be zero byte
 			: >"$glob__delayed_title"
 			# local not needed since we have fork()'ed
 			var__title="$*"
 			if [[ $glob__measure ]]; then
-				var__title+=" in ${PWD##*/} at $(LC_MESSAGES=C LC_ALL=C date +%H:%M)"
+				printf -v var__time '%(%H:%M)T' -1                                    #keep_for_bash
+				var__title+=" in ${PWD##*/} at $var__time"                            #keep_for_bash
+				var__title+=" in ${PWD##*/} at $(LC_MESSAGES=C LC_ALL=C date +%H:%M)" #keep_for_zsh
 			elif [[ $PWD = "$HOME" ]]; then
 				:
 			else
@@ -536,15 +540,22 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 			fi
 			[[ $glob__has_suffix ]] && glob__suffix
 			sleep 0.2 && {
+				# if delayed_title state file is not non-zero, print title
 				# shellcheck disable=SC2059 # use variables in printf string to make code more compact
-				[[ $glob__nostyling ]] || { [[ -s $glob__delayed_title ]] || printf "\e]0;$var__title\a" >/dev/tty; }
+				[[ $glob__notitle ]] || { [[ -s $glob__delayed_title ]] || printf "\e]0;$var__title\a" >/dev/tty; }
 			} &
 		) >&- 2>&-
 	}
+
 	_NO_MEASURE() {
 		unset glob__measure
 		"$@"
 	}
+	_NO_TITLE() {
+		glob__notitle=1
+		"$@"
+	}
+
 	_ICON() {
 		local var__icon="$1"
 		shift

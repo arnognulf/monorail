@@ -69,7 +69,7 @@ cat "$SRC" |
 		-e 's/glob__trap_string/_mr_D/g' \
 		-e 's/glob__title_override/_mr_E/g' \
 		-e 's/glob__icon_override/_mr_F/g' \
-		-e 's/glob__nostyling/_mr_G/g' \
+		-e 's/glob__notitle/_mr_G/g' \
 		-e 's/glob__sanitized/_mr_H/g' \
 		-e s'/glob__initial_preexec_workaround/_mr_I/g' \
 		-e 's/glob__title/_mr_J/g' \
@@ -193,7 +193,7 @@ cat "$SRC" |
 		-e 's/glob__trap_string/_mr_D/g' \
 		-e 's/glob__title_override/_mr_E/g' \
 		-e 's/glob__icon_override/_mr_F/g' \
-		-e 's/glob__nostyling/_mr_G/g' \
+		-e 's/glob__notitle/_mr_G/g' \
 		-e 's/glob__sanitized/_mr_H/g' \
 		-e s'/glob__initial_preexec_workaround/_mr_I/g' \
 		-e 's/glob__title/_mr_J/g' \
