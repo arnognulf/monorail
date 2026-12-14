@@ -253,10 +253,10 @@ Tested on
 * [Debian dash](https://manpages.debian.org/main/dash/dash.1.en.html) 0.5.12
 * [MirBSD ksh](https://github.com/MirBSD/mksh) `@(#)MIRBSD KSH R59 2025/12/23 +Debian`
 * [NetBSD ksh](https://man.netbsd.org/ksh.1)
-* [NetBSD sh](https://man.netbsd.org/sh.1)
 * [OpenBSD ksh](https://man.openbsd.org/ksh)
 * [brush](https://github.com/reubeno/brush) - works with posix sh fallback as of `brush 0.4.0 (cargo:0.4.0)`.
 * [ksh93](https://github.com/ksh93/ksh) u+m 1.0.10 - gradients not fully supported due to shell bugs
+* [NetBSD 11 sh](https://man.netbsd.org/sh.1) - gradients disabled due to shell bugs
 * [FreeBSD 15 sh](https://man.freebsd.org/cgi/man.cgi?sh(1)) - gradients disabled due to shell bugs
 * [Guile As Shell](https://codeberg.org/guix/gash/) - does not work yet. 
 

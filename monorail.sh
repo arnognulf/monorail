@@ -11,7 +11,7 @@ US=$(printf '\037')
 unset _MONORAIL_UPDATING
 
 if [ -z "$MONORAIL_DIR" ]; then
-	MONORAIL_DIR="$HOME/.local/share/data/monorail"
+	MONORAIL_DIR="$HOME/.local/share/monorail"
 fi
 if [ -z "$MONORAIL_CONFIG" ]; then
 	MONORAIL_CONFIG="$HOME/.config/monorail"
@@ -220,9 +220,9 @@ Eterm | screen.*)
 	esac
 	;;
 esac
-
-# freebsd 15 sh(1) have some bugs which causes shell to segfault/block on amd64
-if [ "$(command -v freebsd_wordexp 2>/dev/null)" = "freebsd_wordexp" ]; then
+# freebsd 15 sh(1) and netbsd sh(1) have some bugs which causes shell to segfault/block on amd64
+if [ "$(command -v freebsd_wordexp 2>/dev/null)" = "freebsd_wordexp" ] ||
+	[ "$(uname -s)" = NetBSD ] && [ "$0" = sh ]; then
 	_MONORAIL_DUMB_TERMINAL=1
 	_MONORAIL_NORMAL="|"
 	_MONORAIL_OFFSET=1
@@ -232,9 +232,10 @@ if [ "$(command -v freebsd_wordexp 2>/dev/null)" = "freebsd_wordexp" ]; then
 	unset _MONORAIL_TRUECOLOR_TERMINAL
 	_MONORAIL_LINE_SEGMENT=_
 	_MONORAIL_ELIPSIS=...
-
 fi
+
 _mr_hostname=$(hostname | cut -d. -f1 | awk '{print tolower($0)}')
+[ -z "$_mr_hostname" ] && _mr_hostname=unknown
 # colors-*.conf must exist but may be empty if no color settings are wanted
 if [ ! -e "$MONORAIL_CONFIG"/colors-"$_mr_hostname".conf ]; then
 	mkdir -p "$MONORAIL_CONFIG"
@@ -248,7 +249,6 @@ if [ "$_MONORAIL_XTERM_TERMINAL" ] || [ "$_MONORAIL_ANSI_TERMINAL" ]; then
 	_MONORAIL_REVERSE="${ESC}[7m"
 	_MONORAIL_NORMAL="${ESC}[?25h${ESC}[?7h${ESC}[0m"
 fi
-
 if [ "$ZSH_NAME" ]; then
 	setopt prompt_subst
 fi
@@ -276,7 +276,6 @@ $_MONORAIL_TEXT"
 	fi
 }
 if [ "$_MONORAIL_TRUECOLOR_TERMINAL" ]; then
-
 	# shellcheck disable=SC2120 # callback function, arguments passed in separate file
 	_monorail_colors() {
 		# 0-15   `0`-`f` (hex) = ansi color
@@ -363,6 +362,16 @@ ${_MONORAIL_TEXT_LINE_INIT}$_MONORAIL_TEXT_LINE"
 		HEX_CURSOR_COLOR=$(printf "%.2x%.2x%.2x" "$RGB_CUR_R" "$RGB_CUR_G" "$RGB_CUR_B")
 		_MONORAIL_CURSOR="${ESC}]12;#${HEX_CURSOR_COLOR}${BEL}"
 	}
+else
+	_monorail_gradient() {
+		:
+	}
+	_monorail_textgradient() {
+		:
+	}
+	_monorail_colors() {
+		:
+	}
 fi
 
 _MONORAIL_UPDATE() {
@@ -439,7 +448,8 @@ _MONORAIL_UPDATE() {
 	fi
 
 	# shellcheck source=scripts/dummy.conf
-	. "$MONORAIL_CONFIG"/colors-"$_mr_hostname".conf 2>/dev/null
+	. "$MONORAIL_CONFIG"/colors-"$_mr_hostname".conf >/dev/null 2>/dev/null ||
+		. "$MONORAIL_CONFIG"/colors-"$_mr_hostname".conf
 	if [ -z "$_MONORAIL_LINE" ] || [ "$_MONORAIL_VT1XX_TERMINAL" ]; then
 		_monorail_fallback
 	fi
