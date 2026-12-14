@@ -17,7 +17,7 @@ _mr_hostname=${_mr_hostname:l}
 _mr_t=
 preexec(){
 {
-local B N b C=${1/\\\a/\\\\\a} d=$(fc -l -1)
+local N b C=${1/\\\a/\\\\\a} d=$(fc -l -1)
 [[ $d == "$_mr_t" ]]&&return
 _mr_t=$d
 C=${C/\\\b/\\\\\b}

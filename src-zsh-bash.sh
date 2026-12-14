@@ -143,7 +143,7 @@ const_color_cursor=21     #discard_for_all
 
 			# TODO: report and move to bash-preexec: SIGWINCH causes preexec to run again
 			# shellcheck disable=SC2155 # do not care if `fc` does not return success
-			local var__icon var__cmd var__time var__escaped_command=${1/\\\a/\\\\\a} var__cur_cmd=$(fc -l -1)
+			local var__cmd var__time var__escaped_command=${1/\\\a/\\\\\a} var__cur_cmd=$(fc -l -1)
 			[[ $var__cur_cmd = "$glob__prev_cmd" ]] && return
 			glob__prev_cmd=$var__cur_cmd
 			var__escaped_command=${var__escaped_command/\\\b/\\\\\b}
