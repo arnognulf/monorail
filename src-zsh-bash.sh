@@ -479,12 +479,13 @@ monorail: warning: Monorail was not found in $MONORAIL_DIR.
 				}
 
 				glob__cache="$COLUMNS$var__monorail_text"
-				if [[ $var__hex_cursor_color ]]; then
+				# shellcheck disable=SC2015 # confusing logical conjunction and disjunction saves bytes but confuses shellcheck.
+				[[ $var__hex_cursor_color ]] && {
 					# shellcheck disable=SC2025 # line wrapping issues does not apply since we will add a newline later that resets the line calculation algorithm
 					PS1="\e]12;#$var__hex_cursor_color\a"
-				else
+				} || {
 					PS1=
-				fi
+				}
 				# DECAWN: Set autowrap off: CSI ? 7 l: https://vt100.net/docs/vt220-rm/chapter4.html
 				# DECAWN: Set autowrap on: CSI ? 7 h: https://vt100.net/docs/vt220-rm/chapter4.html
 				# The prompt uses DECAWN as well as absolute cursor movement to render a usable (but not pretty prompt) in case of a misconfigured terminal if UTF-8 and truecolor is not available.
