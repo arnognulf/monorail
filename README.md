@@ -255,7 +255,7 @@ Tested on
 * [NetBSD ksh](https://man.netbsd.org/ksh.1)
 * [OpenBSD ksh](https://man.openbsd.org/ksh)
 * [brush](https://github.com/reubeno/brush) - works with posix sh fallback as of `brush 0.4.0 (cargo:0.4.0)`.
-* [ksh93](https://github.com/ksh93/ksh) u+m 1.0.10 - gradients not fully supported due to shell bugs
+* [ksh93](https://github.com/ksh93/ksh) u+m 1.1.0 - works correctly after 2026-12: ecae064fca878b87fef52d038b4a7d9463eb96e6
 * [NetBSD 11 sh](https://man.netbsd.org/sh.1) - gradients disabled due to shell bugs
 * [FreeBSD 15 sh](https://man.freebsd.org/cgi/man.cgi?sh(1)) - gradients disabled due to shell bugs
 * [Guile As Shell](https://codeberg.org/guix/gash/) - does not work yet. 

@@ -235,7 +235,6 @@ if [ "$(command -v freebsd_wordexp 2>/dev/null)" = "freebsd_wordexp" ] ||
 fi
 
 _mr_hostname=$(hostname | cut -d. -f1 | awk '{print tolower($0)}')
-[ -z "$_mr_hostname" ] && _mr_hostname=unknown
 # colors-*.conf must exist but may be empty if no color settings are wanted
 if [ ! -e "$MONORAIL_CONFIG"/colors-"$_mr_hostname".conf ]; then
 	mkdir -p "$MONORAIL_CONFIG"
@@ -339,10 +338,7 @@ if [ "$_MONORAIL_TRUECOLOR_TERMINAL" ]; then
 			# backspace.
 			# Disabling gradient of the bar is the unfortunate
 			# workaround here.
-			if [ "$_MONORAIL_KSH93" ] && [ "$I" = "${_MONORAIL_TEXT_LEN}" ]; then
-				_MONORAIL_TEXT_LINE_INIT="${ESC}[48;2;${1}m"
-				_MONORAIL_TEXT_LINE="$_MONORAIL_TEXT"
-			elif [ -z "$_MONORAIL_KSH93" ] && [ "$I" -lt "$((_MONORAIL_TEXT_LEN - 1))" ]; then
+			if [ "$I" -lt "$((_MONORAIL_TEXT_LEN - 1))" ]; then
 				_MONORAIL_TEXT_LINE="$_MONORAIL_TEXT_LINE${ESC}[48;2;${1}m"$(printf "%s" "$_MONORAIL_TEXT" | cut -c$((I + 1)))
 			fi
 			I=$((I + 1))
@@ -423,11 +419,6 @@ _MONORAIL_UPDATE() {
 	# cannot draw the end column in some terminals
 	LINE_WIDTH=$((COLUMNS - _MONORAIL_OFFSET))
 	_MONORAIL_LINE=
-	if [ "$_MONORAIL_XTERM_TERMINAL" ]; then
-		_MONORAIL_LINE="$CR${ESC}[0m"
-	elif [ "$_MONORAIL_VT1XX_TERMINAL" ]; then
-		_MONORAIL_LINE="${ESC}[0m${ESC}(0$CR"
-	fi
 
 	# freebsd `wc` adds some cosmetic spacing that needs to be removed here
 	# shellcheck disable=SC2000 # ${#variable} gives wrong results here
@@ -454,6 +445,12 @@ _MONORAIL_UPDATE() {
 		_monorail_fallback
 	fi
 	if [ "$_MONORAIL_XTERM_TERMINAL" ]; then
+		_MONORAIL_LINE="$CR${ESC}[0m$_MONORAIL_LINE"
+	elif [ "$_MONORAIL_VT1XX_TERMINAL" ]; then
+		_MONORAIL_LINE="${ESC}[0m${ESC}(0$CR$_MONORAIL_LINE"
+	fi
+
+	if [ "$_MONORAIL_XTERM_TERMINAL" ]; then
 		_MONORAIL_LINE="$_MONORAIL_LINE$ESC(1"
 	elif [ "$_MONORAIL_VT1XX_TERMINAL" ]; then
 		_MONORAIL_LINE="$_MONORAIL_LINE$ESC(B$_MONORAIL_REVERSE"
@@ -468,7 +465,7 @@ ${ESC}["$(printf "%0$((_MONORAIL_TEXT_LEN - 3))d" "$_MONORAIL_TEXT_LEN")C
 	else
 		unset CURSOR_POSITION_FIXUP
 	fi
-	PS1="\r$_MONORAIL_COLORS$_MONORAIL_TITLE$_MONORAIL_CURSOR$_MONORAIL_LINE$_MONORAIL_NORMAL $CURSOR_POSITION_FIXUP"
+	PS1="$CR$_MONORAIL_COLORS$_MONORAIL_TITLE$_MONORAIL_CURSOR$_MONORAIL_LINE$_MONORAIL_NORMAL $CURSOR_POSITION_FIXUP"
 	# shellcheck disable=SC2262 # cd needs to be aliased for ksh/bash/zsh
 	if alias cd=_MONORAIL_CD >/dev/null 2>/dev/null; then
 		# shellcheck disable=SC2329 # function is for interactive use

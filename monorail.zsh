@@ -446,6 +446,7 @@ xterm-color|xterm-16color)MONORAIL_COMPAT=1
 ;;
 linux|kmscon|foot|st-256color|rio|alacritty|mlterm);;
 xterm*|rxvt*)[[ $TERM =~ rxvt* ]]&&MONORAIL_NOBAR=1
+[[ $WINDOWID == 0 ]]&&MONORAIL_NOBAR=1
 printf "\e[?25l\e[?7l\e[${COLUMNS}C\e]0; \a\r\e[K" >/dev/tty 2>&-
 [[ $TERM == xterm-ghostty ]]&&unalias ssh 2>/dev/null
 [[ $(tty) =~ /dev/ttyv* ]]&&MONORAIL_COMPAT=1

@@ -80,11 +80,11 @@ const_color_cursor=21     #discard_for_all
 		done                                                                                     #keep_for_bash
 
 		# shellcheck disable=SC1007 # using '' to specify empty string makes code clearer but bigger
-		var__this_command=$(LC_ALL=C HISTTIMEFORMAT= builtin history 1) #keep_for_bash
-		var__this_command="${var__this_command#*[[:digit:]][* ] }"      #keep_for_bash
-		[[ $var__this_command ]] || return                              #keep_for_bash
-		for var__preexec_function in "${preexec_functions[@]:-}"; do    #keep_for_bash
-			type -t "$var__preexec_function" >/dev/null && {               #keep_for_bash
+		var__this_command=$(LC_ALL=C HISTTIMEFORMAT= \history 1)     #keep_for_bash
+		var__this_command="${var__this_command#*[[:digit:]][* ] }"   #keep_for_bash
+		[[ $var__this_command ]] || return                           #keep_for_bash
+		for var__preexec_function in "${preexec_functions[@]:-}"; do #keep_for_bash
+			type -t "$var__preexec_function" >/dev/null && {            #keep_for_bash
 				# TODO: glob__last_ret_value is never set! accidently removed?
 				[[ ${glob__last_ret_value-0} = 0 ]] || (exit "${glob__last_ret_value-0}")                                                            #keep_for_bash
 				"$var__preexec_function" "$var__this_command"                                                                                        #keep_for_bash
@@ -707,6 +707,8 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 		linux | kmscon | foot | st-256color | rio | alacritty | mlterm) ;;
 		xterm* | rxvt*)
 			[[ $TERM =~ rxvt* ]] && MONORAIL_NOBAR=1
+			# cool-retro-term does not hide the bar
+			[[ $WINDOWID = 0 ]] && MONORAIL_NOBAR=1
 			# shellcheck disable=SC2059 # use variables in printf string to make code more compact
 			printf "\e[?25l\e[?7l\e[${COLUMNS}C\e]0; \a\r\e[K" >/dev/tty 2>&-
 			# ghostty adds a ssh function which causes parsing error since monorail adds an ssh alias
