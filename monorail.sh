@@ -18,7 +18,7 @@ if [ -z "$MONORAIL_CONFIG" ]; then
 fi
 # some terminals cannot display UTF-8 despite locale being set
 case $TERM in
-linux | vt* | Eterm)
+linux | vt* | Eterm | wsvt*)
 	:
 	;;
 *)
@@ -62,6 +62,11 @@ export COLUMNS
 export LINES
 
 case $TERM in
+wsvt*|linux|Eterm)
+	# disable underline for terminals that does not handle them well
+	_MONORAIL_NO_UL_TERMINAL=1
+	_MONORAIL_ANSI_TERMINAL=1
+	;;
 "ansi") _MONORAIL_ANSI_TERMINAL=1 ;;
 "vt"???)
 	[ "$BASH_VERSION" ] && bind 'set enable-bracketed-paste off'
@@ -228,7 +233,6 @@ if [ "$(command -v freebsd_wordexp 2>/dev/null)" = "freebsd_wordexp" ] ||
 	_MONORAIL_OFFSET=1
 	_MONORAIL_LANG=""
 	unset _MONORAIL_XTERM_TERMINAL
-	unset _MONORAIL_ANSI_TERMINAL
 	unset _MONORAIL_TRUECOLOR_TERMINAL
 	_MONORAIL_LINE_SEGMENT=_
 	_MONORAIL_ELIPSIS=...
@@ -268,7 +272,11 @@ ${ESC}["$(printf "%0$((_MONORAIL_TEXT_LEN - 3))d" "$_MONORAIL_TEXT_LEN")C
 		_MONORAIL_LINE="$ESC(0${ESC}#5$_MONORAIL_LINE${ESC}(B${ESC}#6
 $_MONORAIL_REVERSE$_MONORAIL_TEXT$_MONORAIL_NORMAL $CURSOR_POSITION_FIXUP"
 	elif [ "$_MONORAIL_ANSI_TERMINAL" ]; then
-		_MONORAIL_LINE="${ESC}[4m$_MONORAIL_LINE${ESC}[0m$_MONORAIL_REVERSE$_MONORAIL_TEXT$_MONORAIL_NORMAL $CURSOR_POSITION_FIXUP"
+		if [ "$_MONORAIL_NO_UL_TERMINAL" ]; then
+			_MONORAIL_LINE="$_MONORAIL_LINE${ESC}[0m$_MONORAIL_REVERSE$_MONORAIL_TEXT$_MONORAIL_NORMAL $CURSOR_POSITION_FIXUP"
+		else
+			_MONORAIL_LINE="${ESC}[4m$_MONORAIL_LINE${ESC}[0m$_MONORAIL_REVERSE$_MONORAIL_TEXT$_MONORAIL_NORMAL $CURSOR_POSITION_FIXUP"
+		fi
 	else
 		_MONORAIL_LINE="$_MONORAIL_LINE
 $_MONORAIL_TEXT"
