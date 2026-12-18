@@ -21,6 +21,9 @@ case $TERM in
 linux | vt* | Eterm | wsvt*)
 	:
 	;;
+xterm-256color | foot | alacritty)
+	_MONORAIL_LANG=en_US.UTF-8
+	;;
 *)
 	# netbsd sets LC_CTYPE, Linux sets LANG
 	if [ "$XTERM_LOCALE" ]; then
@@ -62,7 +65,7 @@ export COLUMNS
 export LINES
 
 case $TERM in
-wsvt*|linux|Eterm)
+wsvt* | linux)
 	# disable underline for terminals that does not handle them well
 	_MONORAIL_NO_UL_TERMINAL=1
 	_MONORAIL_ANSI_TERMINAL=1
@@ -194,6 +197,7 @@ vt?? | "ibm-327"* | "dp33"?? | "adm3a" | "hp2621" | "hz1500" | "wy30" | "vc404" 
 	_MONORAIL_ANSI_TERMINAL=1
 	;;
 Eterm | screen.*)
+	_MONORAIL_NO_UL_TERMINAL=1
 	_MONORAIL_ANSI_TERMINAL=1
 	_MONORAIL_XTERM_TERMINAL=1
 	;;
@@ -596,7 +600,7 @@ monorail_color() {
 unalias monorail_gradient 2>/dev/null
 monorail_gradient() {
 	# shellcheck disable=SC2097,SC2098 # don't export variables only needed for monorail
-	MONORAIL_CONFIG=$MONORAIL_CONFIG MONORAIL_DIR=$MONORAIL_DIR sh "$MONORAIL_DIR/scripts/gradient.sh"
+	_mr_hostname=$_mr_hostname MONORAIL_CONFIG=$MONORAIL_CONFIG MONORAIL_DIR=$MONORAIL_DIR sh "$MONORAIL_DIR/scripts/gradient.sh"
 }
 unalias monorail_image 2>/dev/null
 monorail_image() {
