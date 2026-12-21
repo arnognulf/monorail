@@ -347,8 +347,7 @@ if [ "$_MONORAIL_TRUECOLOR_TERMINAL" ]; then
 			# prompt string is 1/3 of the screen and the text wraps
 			# around: it cannot be unwrapped to previous line with
 			# backspace.
-			# Disabling gradient of the bar is the unfortunate
-			# workaround here.
+			# upgrade to ksh93u+m 1.1.0 or later to resolve this
 			if [ "$I" -lt "$((_MONORAIL_TEXT_LEN - 1))" ]; then
 				_MONORAIL_TEXT_LINE="$_MONORAIL_TEXT_LINE${_MONORAIL_ESC}[48;2;${1}m"$(printf "%s" "$_MONORAIL_TEXT" | cut -c$((I + 1)))
 			fi
