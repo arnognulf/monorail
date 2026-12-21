@@ -2,12 +2,14 @@
 # Copyright (c) 2025 Thomas Eriksson
 # SPDX-License-Identifier: BSD-3-Clause
 # monorail.sh is the fallback of monorail.bash/zsh if using a non-supported terminal or a non-supported shell.
-CR=$(printf '\015')
-ESC=$(printf '\033')
-BEL=$(printf '\007')
+# binary characters cannot be directly declared in posix sh, so we need to use printf to create them
+# forking a subshell is expensive, so these values must be cached
+_MONORAIL_CR=$(printf '\015')
+_MONORAIL_ESC=$(printf '\033')
+_MONORAIL_BEL=$(printf '\007')
 # use the 'Unit Separator' as a dummy intermediate 1 byte character that
 # later will be translated to a 3 byte UTF-8 elipsis
-US=$(printf '\037')
+_MONORAIL_US=$(printf '\037')
 unset _MONORAIL_UPDATING
 
 [ -z "$MONORAIL_DIR" ] && MONORAIL_DIR="$HOME/.local/share/monorail"
@@ -154,8 +156,8 @@ else
 	"wyse60" | "wy60" | "wy50" | "wy160")
 		_MONORAIL_OFFSET=1
 		# TODO: fix after the cursor positioning revamp
-		#_MONORAIL_REVERSE="$_MONORAIL_PREHIDE${ESC}G4$_MONORAIL_POSTHIDE"
-		#_MONORAIL_NORMAL="$_MONORAIL_PREHIDE${ESC}G0$_MONORAIL_POSTHIDE"
+		#_MONORAIL_REVERSE="$_MONORAIL_PREHIDE${_MONORAIL_ESC}G4$_MONORAIL_POSTHIDE"
+		#_MONORAIL_NORMAL="$_MONORAIL_PREHIDE${_MONORAIL_ESC}G0$_MONORAIL_POSTHIDE"
 		[ "$BASH_VERSION" ] && bind 'set enable-bracketed-paste off'
 		_MONORAIL_DUMB_TERMINAL=1
 		;;
@@ -248,35 +250,35 @@ fi
 if [ "$_MONORAIL_XTERM_TERMINAL" ] || [ "$_MONORAIL_ANSI_TERMINAL" ]; then
 	# vscode does not support disabling line wrap
 	if [ "$TERM_PROGRAM" != "vscode" ]; then
-		_MONORAIL_DISABLE_WRAP="${ESC}[?7l"
+		_MONORAIL_DISABLE_WRAP="${_MONORAIL_ESC}[?7l"
 	fi
-	_MONORAIL_REVERSE="${ESC}[7m"
-	_MONORAIL_NORMAL="${ESC}[?25h${ESC}[?7h${ESC}[0m"
+	_MONORAIL_REVERSE="${_MONORAIL_ESC}[7m"
+	_MONORAIL_NORMAL="${_MONORAIL_ESC}[?25h${_MONORAIL_ESC}[?7h${_MONORAIL_ESC}[0m"
 fi
 if [ "$ZSH_NAME" ]; then
 	setopt prompt_subst
 fi
 _monorail_fallback() {
-	_MONORAIL_LINE="$CR"
+	_MONORAIL_LINE="$_MONORAIL_CR"
 	if [ "$_MONORAIL_VT1XX_TERMINAL" ]; then
-		_MONORAIL_LINE="${_MONORAIL_LINE}${ESC}[0m"
+		_MONORAIL_LINE="${_MONORAIL_LINE}${_MONORAIL_ESC}[0m"
 	fi
 	while [ "$I" -lt "$LINE_WIDTH" ]; do
 		_MONORAIL_LINE="$_MONORAIL_LINE$_MONORAIL_LINE_SEGMENT"
 		I=$((I + 1))
 	done
 	# shellcheck disable=SC1078,SC1079 # deliberate newline needed for line calculation
-	CURSOR_POSITION_FIXUP="${ESC}[A
-${ESC}["$(printf "%0$((_MONORAIL_TEXT_LEN - 3))d" "$_MONORAIL_TEXT_LEN")C
+	CURSOR_POSITION_FIXUP="${_MONORAIL_ESC}[A
+${_MONORAIL_ESC}["$(printf "%0$((_MONORAIL_TEXT_LEN - 3))d" "$_MONORAIL_TEXT_LEN")C
 
 	if [ "$_MONORAIL_VT1XX_TERMINAL" ]; then
-		_MONORAIL_LINE="$ESC(0${ESC}#5$_MONORAIL_LINE${ESC}(B${ESC}#6
+		_MONORAIL_LINE="$_MONORAIL_ESC(0${_MONORAIL_ESC}#5$_MONORAIL_LINE${_MONORAIL_ESC}(B${_MONORAIL_ESC}#6
 $_MONORAIL_REVERSE$_MONORAIL_TEXT$_MONORAIL_NORMAL $CURSOR_POSITION_FIXUP"
 	elif [ "$_MONORAIL_ANSI_TERMINAL" ]; then
 		if [ "$_MONORAIL_NO_UL_TERMINAL" ]; then
-			_MONORAIL_LINE="$_MONORAIL_LINE${ESC}[0m$_MONORAIL_REVERSE$_MONORAIL_TEXT$_MONORAIL_NORMAL $CURSOR_POSITION_FIXUP"
+			_MONORAIL_LINE="$_MONORAIL_LINE${_MONORAIL_ESC}[0m$_MONORAIL_REVERSE$_MONORAIL_TEXT$_MONORAIL_NORMAL $CURSOR_POSITION_FIXUP"
 		else
-			_MONORAIL_LINE="${ESC}[4m$_MONORAIL_LINE${ESC}[0m$_MONORAIL_REVERSE$_MONORAIL_TEXT$_MONORAIL_NORMAL $CURSOR_POSITION_FIXUP"
+			_MONORAIL_LINE="${_MONORAIL_ESC}[4m$_MONORAIL_LINE${_MPONORAIL_ESC}[0m$_MONORAIL_REVERSE$_MONORAIL_TEXT$_MONORAIL_NORMAL $CURSOR_POSITION_FIXUP"
 		fi
 	else
 		_MONORAIL_LINE="$_MONORAIL_LINE
@@ -298,11 +300,11 @@ if [ "$_MONORAIL_TRUECOLOR_TERMINAL" ]; then
 		I=0
 		while [ "$1" ]; do
 			if [ $I -lt 16 ]; then
-				_MONORAIL_COLORS="$_MONORAIL_COLORS$ESC]4;$I;#$1$BEL"
+				_MONORAIL_COLORS="$_MONORAIL_COLORS$_MONORAIL_ESC]4;$I;#$1$_MONORAIL_BEL"
 			elif [ $I = 16 ]; then
-				_MONORAIL_COLORS="$_MONORAIL_COLORS$ESC]10;#$1$BEL"
+				_MONORAIL_COLORS="$_MONORAIL_COLORS$_MONORAIL_ESC]10;#$1$_MONORAIL_BEL"
 			elif [ $I = 17 ]; then
-				_MONORAIL_COLORS="$_MONORAIL_COLORS$ESC]11;#$1$BEL"
+				_MONORAIL_COLORS="$_MONORAIL_COLORS$_MONORAIL_ESC]11;#$1$_MONORAIL_BEL"
 			elif [ $I = 18 ]; then
 				_MONORAIL_CURSOR_COLOR=$1
 			fi
@@ -338,7 +340,7 @@ if [ "$_MONORAIL_TRUECOLOR_TERMINAL" ]; then
 				RGB_CUR_COLOR="$1"
 			fi
 			OLDPOS=$POS
-			_MONORAIL_LINE="$_MONORAIL_LINE${ESC}[38;2;${1}m$_MONORAIL_LINE_SEGMENT"
+			_MONORAIL_LINE="$_MONORAIL_LINE${_MONORAIL_ESC}[38;2;${1}m$_MONORAIL_LINE_SEGMENT"
 			# ksh93 tries to parse the control sequences itself,
 			# unfortunately, ksh93u+m 1.0.10 does not parse all
 			# control sequences correctly, this means that when the
@@ -348,16 +350,16 @@ if [ "$_MONORAIL_TRUECOLOR_TERMINAL" ]; then
 			# Disabling gradient of the bar is the unfortunate
 			# workaround here.
 			if [ "$I" -lt "$((_MONORAIL_TEXT_LEN - 1))" ]; then
-				_MONORAIL_TEXT_LINE="$_MONORAIL_TEXT_LINE${ESC}[48;2;${1}m"$(printf "%s" "$_MONORAIL_TEXT" | cut -c$((I + 1)))
+				_MONORAIL_TEXT_LINE="$_MONORAIL_TEXT_LINE${_MONORAIL_ESC}[48;2;${1}m"$(printf "%s" "$_MONORAIL_TEXT" | cut -c$((I + 1)))
 			fi
 			I=$((I + 1))
 		done
 		case "$_MONORAIL_LANG" in
 		*.UTF-8)
-			_MONORAIL_TEXT_LINE=$(printf "%s" "$_MONORAIL_TEXT_LINE" | LC_ALL=C sed "s/$US/$_MONORAIL_ELIPSIS/g")
+			_MONORAIL_TEXT_LINE=$(printf "%s" "$_MONORAIL_TEXT_LINE" | LC_ALL=C sed "s/$_MONORAIL_US/$_MONORAIL_ELIPSIS/g")
 			;;
 		esac
-		_MONORAIL_LINE="$_MONORAIL_LINE${ESC}[38;2;${_PROMPT_TEXT_LUT}m
+		_MONORAIL_LINE="$_MONORAIL_LINE${_MONORAIL_ESC}[38;2;${_PROMPT_TEXT_LUT}m
 ${_MONORAIL_TEXT_LINE_INIT}$_MONORAIL_TEXT_LINE"
 
 		RGB_CUR_R=$(echo "${RGB_CUR_COLOR}" | cut -d';' -f1)
@@ -365,7 +367,7 @@ ${_MONORAIL_TEXT_LINE_INIT}$_MONORAIL_TEXT_LINE"
 		RGB_CUR_B=$(echo "${RGB_CUR_COLOR}" | cut -d';' -f3)
 
 		HEX_CURSOR_COLOR=$(printf "%.2x%.2x%.2x" "$RGB_CUR_R" "$RGB_CUR_G" "$RGB_CUR_B")
-		_MONORAIL_CURSOR="${ESC}]12;#${HEX_CURSOR_COLOR}${BEL}"
+		_MONORAIL_CURSOR="${_MONORAIL_ESC}]12;#${HEX_CURSOR_COLOR}${_MONORAIL_BEL}"
 	}
 else
 	_monorail_gradient() {
@@ -420,7 +422,7 @@ _MONORAIL_UPDATE() {
 		TITLE=$_MONORAIL_PWD_BASENAME
 	fi
 	if [ "$_MONORAIL_XTERM_TERMINAL" ]; then
-		_MONORAIL_TITLE="${ESC}]0;$TITLE$BEL${CR}"
+		_MONORAIL_TITLE="${_MONORAIL_ESC}]0;$TITLE$_MONORAIL_BEL$_MONORAIL_CR"
 	fi
 
 	_MONORAIL_TEXT=" $_MONORAIL_PWD_BASENAME$_MONORAIL_GIT_PS1 "
@@ -437,7 +439,7 @@ _MONORAIL_UPDATE() {
 		# posix sh does not support the unicode elipsis char
 		case "$_MONORAIL_LANG" in
 		*.UTF-8)
-			_MONORAIL_TEXT=" $US"$(echo "${_MONORAIL_TEXT}" | cut -c$((_MONORAIL_TEXT_LEN - $((COLUMNS / 3)) + 1))-"$_MONORAIL_TEXT_LEN")
+			_MONORAIL_TEXT=" $_MONORAIL_US"$(echo "${_MONORAIL_TEXT}" | cut -c$((_MONORAIL_TEXT_LEN - $((COLUMNS / 3)) + 1))-"$_MONORAIL_TEXT_LEN")
 			;;
 		*)
 			_MONORAIL_TEXT=" $_MONORAIL_ELIPSIS"$(echo "${_MONORAIL_TEXT}" | cut -c$((_MONORAIL_TEXT_LEN - $((COLUMNS / 3)) + 1))-"$_MONORAIL_TEXT_LEN")
@@ -454,15 +456,15 @@ _MONORAIL_UPDATE() {
 		_monorail_fallback
 	fi
 	if [ "$_MONORAIL_XTERM_TERMINAL" ]; then
-		_MONORAIL_LINE="$CR${ESC}[0m$_MONORAIL_LINE"
+		_MONORAIL_LINE="$_MONORAIL_CR${_MONORAIL_ESC}[0m$_MONORAIL_LINE"
 	elif [ "$_MONORAIL_VT1XX_TERMINAL" ]; then
-		_MONORAIL_LINE="${ESC}[0m${ESC}(0$CR$_MONORAIL_LINE"
+		_MONORAIL_LINE="${_MONORAIL_ESC}[0m${_MONORAIL_ESC}(0$_MONORAIL_CR$_MONORAIL_LINE"
 	fi
 
 	if [ "$_MONORAIL_XTERM_TERMINAL" ]; then
-		_MONORAIL_LINE="$_MONORAIL_LINE$ESC(1"
+		_MONORAIL_LINE="$_MONORAIL_LINE$_MONORAIL_ESC(1"
 	elif [ "$_MONORAIL_VT1XX_TERMINAL" ]; then
-		_MONORAIL_LINE="$_MONORAIL_LINE$ESC(B$_MONORAIL_REVERSE"
+		_MONORAIL_LINE="$_MONORAIL_LINE$_MONORAIL_ESC(B$_MONORAIL_REVERSE"
 	fi
 	# shellcheck disable=SC2153 # KSH_VERSION is spelled correctly
 	case $KSH_VERSION in
@@ -473,14 +475,14 @@ _MONORAIL_UPDATE() {
 	*)
 		if [ "$_MONORAIL_ANSI_TERMINAL" ]; then
 			# shellcheck disable=SC1078,SC1079 # deliberate newline needed for line calculation
-			CURSOR_POSITION_FIXUP="${ESC}[A
-${ESC}["$(printf "%0$((_MONORAIL_TEXT_LEN - 3))d" "$_MONORAIL_TEXT_LEN")C
+			CURSOR_POSITION_FIXUP="${_MONORAIL_ESC}[A
+${_MONORAIL_ESC}["$(printf "%0$((_MONORAIL_TEXT_LEN - 3))d" "$_MONORAIL_TEXT_LEN")C
 		else
 			unset CURSOR_POSITION_FIXUP
 		fi
 		;;
 	esac
-	PS1="$CR$_MONORAIL_COLORS$_MONORAIL_TITLE$_MONORAIL_CURSOR$_MONORAIL_LINE$_MONORAIL_NORMAL $CURSOR_POSITION_FIXUP"
+	PS1="$_MONORAIL_CR$_MONORAIL_COLORS$_MONORAIL_TITLE$_MONORAIL_CURSOR$_MONORAIL_LINE$_MONORAIL_NORMAL $CURSOR_POSITION_FIXUP"
 	# shellcheck disable=SC2262 # cd needs to be aliased for ksh/bash/zsh
 	if alias cd=_MONORAIL_CD >/dev/null 2>/dev/null; then
 		# shellcheck disable=SC2329 # function is for interactive use
@@ -622,7 +624,7 @@ monorail_rgb() {
 if [ "$_MONORAIL_XTERM_TERMINAL" ]; then
 	_TITLE() {
 		# /dev/tty bypasses stdout/stdin so redirection is not disturbed
-		printf "$ESC]0;%s$BEL" "$*" >/dev/tty 2>/dev/null
+		printf "$_MONORAIL_ESC]0;%s$_MONORAIL_BEL" "$*" >/dev/tty 2>/dev/null
 	}
 else
 	_TITLE() { :; }
