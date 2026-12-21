@@ -64,182 +64,189 @@ fi
 export COLUMNS
 export LINES
 
-case $TERM in
-wsvt* | linux)
-	# disable underline for terminals that does not handle them well
-	_MONORAIL_NO_UL_TERMINAL=1
-	_MONORAIL_ANSI_TERMINAL=1
-	;;
-"ansi") _MONORAIL_ANSI_TERMINAL=1 ;;
-"vt"???)
-	[ "$BASH_VERSION" ] && bind 'set enable-bracketed-paste off'
-	_MONORAIL_ANSI_TERMINAL=1
-	# terminal size detection needs further work on zsh and ksh
-	if [ "$BASH_VERSION" ] || [ -z "$ZSH_NAME" ] && [ -z "$KSH_VERSION" ]; then
-		# on Linux serial port, the size as reported from ioctl is always 80x24. Don't ask for it again as we're autodetecting it at monorail startup
-		# shellcheck disable=SC3044 # statement only runs in bash
-		[ "$BASH_VERSION" ] && shopt -u checkwinsize
-
-		# ask terminal for its size
-		# on serial terminals there is normally no COLUMNS/LINES set
-		# https://gist.github.com/asmagill/4b792359c7a01da46b2d
-		# https://unix.stackexchange.com/questions/464930/can-i-read-a-single-character-from-stdin-in-posix-shell
-		_MONORAIL_TTY_SETTINGS=$(stty -g)
-		COLUMNS=-1
-		LINES=0
-		CHAR=""
-
-		if [ -z "$BASH_VERSION" ] && [ -z "$ZSH_NAME" ] && [ -z "$KSH_VERSION" ]; then
-			stty -icanon
-		fi
-		printf '\n\e[8m\e7\e[999;999H\e[6n' >/dev/tty
-		while [ "$CHAR" != 'R' ]; do
-			if [ "$BASH_VERSION" ]; then
-				# shellcheck disable=SC3045 # will only be interpreted in bash
-				read -r -n1 CHAR
-			else
-				CHAR=$(dd ibs=1 count=1 2>/dev/null)
-			fi
-			case "$CHAR" in
-			';')
-				COLUMNS=0
-				;;
-			*)
-				if [ "$CHAR" -ge 0 ] 2>/dev/null; then
-					if [ $COLUMNS -ge 0 ]; then
-						COLUMNS=$((COLUMNS * 10 + CHAR))
-					else
-						LINES=$((LINES * 10 + CHAR))
-					fi
-				fi
-				;;
-			esac
-		done
-
-		printf '\e[999;0H\e[K\e8\e[A\e[0m' >/dev/tty
-		stty "$_MONORAIL_TTY_SETTINGS"
-		stty cols $COLUMNS rows $LINES
-	fi
-	case $TERM in
-	vt1??)
-		# VT100 emulators normally do not support DEC alternate graphics
-		# which is used to draw the horizontal line but sets "vt100"
-		# as TERM for compatibility.
-		# Detect these terminals by checking if they have supported sizes.
-		# For instance, VGA text console (Linux/NetBSD/FreeBSD) is normally 80x25.
-		if [ "$COLUMNS" = 80 ] || [ "$COLUMNS" = 132 ]; then
-			if [ "$LINES" = 24 ] || [ "$LINES" = 14 ]; then
-				_MONORAIL_LINE_SEGMENT=s
-				_MONORAIL_VT1XX_TERMINAL=1
-				_MONORAIL_OFFSET=$((COLUMNS / 2))
-			fi
-		fi
-		;;
-	*)
-		# On vt220, we can use underline which is widely supported.
-		# For instance, systemd (Linux) sets serial terminals to "vt220" for compatibility.
-		_MONORAIL_LINE_SEGMENT=" "
-		;;
-
-	esac
-	;;
-"wyse60" | "wy60" | "wy50" | "wy160")
-	_MONORAIL_OFFSET=1
-	# TODO: fix after the cursor positioning revamp
-	#_MONORAIL_REVERSE="$_MONORAIL_PREHIDE${ESC}G4$_MONORAIL_POSTHIDE"
-	#_MONORAIL_NORMAL="$_MONORAIL_PREHIDE${ESC}G0$_MONORAIL_POSTHIDE"
-	[ "$BASH_VERSION" ] && bind 'set enable-bracketed-paste off'
-	_MONORAIL_DUMB_TERMINAL=1
-	;;
-"dm2500" | "dumb" | "vt50")
-	# uppercase only terminals have no underscore character
-	[ "$BASH_VERSION" ] && bind 'set enable-bracketed-paste off'
-	_MONORAIL_DUMB_TERMINAL=1
-	_MONORAIL_LINE_SEGMENT=-
-	_MONORAIL_NORMAL="!"
-	_MONORAIL_OFFSET=1
-	;;
-"tek"*)
-	# dumb lowercase terminals
-	[ "$BASH_VERSION" ] && bind 'set enable-bracketed-paste off'
-	_MONORAIL_DUMB_TERMINAL=1
-	_MONORAIL_OFFSET=2
-	if [ "$TERM" = "tek4010" ]; then
-		_MONORAIL_LINE_SEGMENT=-
-		_MONORAIL_NORMAL="!"
-	else
-		_MONORAIL_NORMAL="|"
-	fi
-	;;
-vt?? | "ibm-327"* | "dp33"?? | "adm3a" | "hp2621" | "hz1500" | "wy30" | "vc404" | "dg2"*)
-	# dumb lowercase terminals
-	[ "$BASH_VERSION" ] && bind 'set enable-bracketed-paste off'
-	_MONORAIL_OFFSET=1
+# freebsd 15 sh(1) and netbsd 11 sh(1) cause segfaults, hangs, or garbled output
+# use the ascii-only dumb prompt for these
+if [ "$(uname -s)" = NetBSD ] && [ "$0" = "-sh" ]; then
 	_MONORAIL_DUMB_TERMINAL=1
 	_MONORAIL_NORMAL="|"
-	;;
-"tty"* | "tn"* | "ti"*)
-	_MONORAIL_DUMB_TERMINAL=1
-	_MONORAIL_NORMAL="|"
-
-	;;
-"xterm-color" | "xterm-16color")
-	_MONORAIL_ANSI_TERMINAL=1
-	_MONORAIL_XTERM_TERMINAL=1
-	;;
-"at386" | "hft" | "scoansi")
-	[ "$BASH_VERSION" ] && bind 'set enable-bracketed-paste off'
-	_MONORAIL_ANSI_TERMINAL=1
 	_MONORAIL_OFFSET=1
-	;;
-"aaa" | "sun" | "wy370")
-	[ "$BASH_VERSION" ] && bind 'set enable-bracketed-paste off'
-	_MONORAIL_ANSI_TERMINAL=1
-	;;
-Eterm | screen.*)
-	_MONORAIL_NO_UL_TERMINAL=1
-	_MONORAIL_ANSI_TERMINAL=1
-	_MONORAIL_XTERM_TERMINAL=1
-	;;
-*)
-	_MONORAIL_ANSI_TERMINAL=1
-	_MONORAIL_XTERM_TERMINAL=1
-	# shellcheck disable=SC2027,SC2086 # shellcheck confused on globbing
-	if [ -n "$XTERM_VERSION" ] && [ "$(echo \"$XTERM_VERSION\" | cut -d'(' -f2 | cut -d')' -f1)" -gt 330 ]; then
-		_MONORAIL_TRUECOLOR_TERMINAL=1
-	fi
-	# screen and linux vt accepts truecolor control sequencies, but do not display truecolor satisfactory
-	if [ "$TERM_PROGRAM" = "GNUstep_Terminal" ]; then
-		_MONORAIL_XTERM_TERMINAL=1
-	fi
-	case $COLORTERM in
-	"" | "truecolor" | "24bit" | "rxvt-xpm")
-		if [ "$TERM" != "linux" ]; then
-			_MONORAIL_TRUECOLOR_TERMINAL=1
-		fi
-		;;
-	esac
-	case "$_MONORAIL_LANG" in
-	*.UTF-8)
-		# UTF-8 "Lower one eighth block"
-		_MONORAIL_LINE_SEGMENT=$(printf '\342\226\201')
-		_MONORAIL_ELIPSIS=$(printf '\xe2\x80\xa6')
-		:
-		;;
-	esac
-	;;
-esac
-# freebsd 15 sh(1) and netbsd sh(1) have some bugs which causes shell to segfault/block on amd64
-if [ "$(command -v freebsd_wordexp 2>/dev/null)" = "freebsd_wordexp" ] ||
+	_MONORAIL_LANG=""
+	_MONORAIL_LINE_SEGMENT=_
+	_MONORAIL_ELIPSIS=...
+elif [ "$(command -v freebsd_wordexp 2>/dev/null)" = "freebsd_wordexp" ] ||
 	[ "$(uname -s)" = NetBSD ] && [ "$0" = sh ]; then
 	_MONORAIL_DUMB_TERMINAL=1
 	_MONORAIL_NORMAL="|"
 	_MONORAIL_OFFSET=1
 	_MONORAIL_LANG=""
-	unset _MONORAIL_XTERM_TERMINAL
-	unset _MONORAIL_TRUECOLOR_TERMINAL
 	_MONORAIL_LINE_SEGMENT=_
 	_MONORAIL_ELIPSIS=...
+else
+	case $TERM in
+	wsvt* | linux)
+		# disable underline for terminals that does not handle them well
+		_MONORAIL_NO_UL_TERMINAL=1
+		_MONORAIL_ANSI_TERMINAL=1
+		;;
+	"ansi") _MONORAIL_ANSI_TERMINAL=1 ;;
+	"vt"???)
+		[ "$BASH_VERSION" ] && bind 'set enable-bracketed-paste off'
+		_MONORAIL_ANSI_TERMINAL=1
+		# terminal size detection needs further work on zsh and ksh
+		if [ "$BASH_VERSION" ] || [ -z "$ZSH_NAME" ] && [ -z "$KSH_VERSION" ]; then
+			# on Linux serial port, the size as reported from ioctl is always 80x24. Don't ask for it again as we're autodetecting it at monorail startup
+			# shellcheck disable=SC3044 # statement only runs in bash
+			[ "$BASH_VERSION" ] && shopt -u checkwinsize
+
+			# ask terminal for its size
+			# on serial terminals there is normally no COLUMNS/LINES set
+			# https://gist.github.com/asmagill/4b792359c7a01da46b2d
+			# https://unix.stackexchange.com/questions/464930/can-i-read-a-single-character-from-stdin-in-posix-shell
+			_MONORAIL_TTY_SETTINGS=$(stty -g)
+			COLUMNS=-1
+			LINES=0
+			CHAR=""
+
+			if [ -z "$BASH_VERSION" ] && [ -z "$ZSH_NAME" ] && [ -z "$KSH_VERSION" ]; then
+				stty -icanon
+			fi
+			printf '\n\e[8m\e7\e[999;999H\e[6n' >/dev/tty
+			while [ "$CHAR" != 'R' ]; do
+				if [ "$BASH_VERSION" ]; then
+					# shellcheck disable=SC3045 # will only be interpreted in bash
+					read -r -n1 CHAR
+				else
+					CHAR=$(dd ibs=1 count=1 2>/dev/null)
+				fi
+				case "$CHAR" in
+				';')
+					COLUMNS=0
+					;;
+				*)
+					if [ "$CHAR" -ge 0 ] 2>/dev/null; then
+						if [ $COLUMNS -ge 0 ]; then
+							COLUMNS=$((COLUMNS * 10 + CHAR))
+						else
+							LINES=$((LINES * 10 + CHAR))
+						fi
+					fi
+					;;
+				esac
+			done
+
+			printf '\e[999;0H\e[K\e8\e[A\e[0m' >/dev/tty
+			stty "$_MONORAIL_TTY_SETTINGS"
+			stty cols $COLUMNS rows $LINES
+		fi
+		case $TERM in
+		vt1??)
+			# VT100 emulators normally do not support DEC alternate graphics
+			# which is used to draw the horizontal line but sets "vt100"
+			# as TERM for compatibility.
+			# Detect these terminals by checking if they have supported sizes.
+			# For instance, VGA text console (Linux/NetBSD/FreeBSD) is normally 80x25.
+			if [ "$COLUMNS" = 80 ] || [ "$COLUMNS" = 132 ]; then
+				if [ "$LINES" = 24 ] || [ "$LINES" = 14 ]; then
+					_MONORAIL_LINE_SEGMENT=s
+					_MONORAIL_VT1XX_TERMINAL=1
+					_MONORAIL_OFFSET=$((COLUMNS / 2))
+				fi
+			fi
+			;;
+		*)
+			# On vt220, we can use underline which is widely supported.
+			# For instance, systemd (Linux) sets serial terminals to "vt220" for compatibility.
+			_MONORAIL_LINE_SEGMENT=" "
+			;;
+
+		esac
+		;;
+	"wyse60" | "wy60" | "wy50" | "wy160")
+		_MONORAIL_OFFSET=1
+		# TODO: fix after the cursor positioning revamp
+		#_MONORAIL_REVERSE="$_MONORAIL_PREHIDE${ESC}G4$_MONORAIL_POSTHIDE"
+		#_MONORAIL_NORMAL="$_MONORAIL_PREHIDE${ESC}G0$_MONORAIL_POSTHIDE"
+		[ "$BASH_VERSION" ] && bind 'set enable-bracketed-paste off'
+		_MONORAIL_DUMB_TERMINAL=1
+		;;
+	"dm2500" | "dumb" | "vt50")
+		# uppercase only terminals have no underscore character
+		[ "$BASH_VERSION" ] && bind 'set enable-bracketed-paste off'
+		_MONORAIL_DUMB_TERMINAL=1
+		_MONORAIL_LINE_SEGMENT=-
+		_MONORAIL_NORMAL="!"
+		_MONORAIL_OFFSET=1
+		;;
+	"tek"*)
+		# dumb lowercase terminals
+		[ "$BASH_VERSION" ] && bind 'set enable-bracketed-paste off'
+		_MONORAIL_DUMB_TERMINAL=1
+		_MONORAIL_OFFSET=2
+		if [ "$TERM" = "tek4010" ]; then
+			_MONORAIL_LINE_SEGMENT=-
+			_MONORAIL_NORMAL="!"
+		else
+			_MONORAIL_NORMAL="|"
+		fi
+		;;
+	vt?? | "ibm-327"* | "dp33"?? | "adm3a" | "hp2621" | "hz1500" | "wy30" | "vc404" | "dg2"*)
+		# dumb lowercase terminals
+		[ "$BASH_VERSION" ] && bind 'set enable-bracketed-paste off'
+		_MONORAIL_OFFSET=1
+		_MONORAIL_DUMB_TERMINAL=1
+		_MONORAIL_NORMAL="|"
+		;;
+	"tty"* | "tn"* | "ti"*)
+		_MONORAIL_DUMB_TERMINAL=1
+		_MONORAIL_NORMAL="|"
+
+		;;
+	"xterm-color" | "xterm-16color")
+		_MONORAIL_ANSI_TERMINAL=1
+		_MONORAIL_XTERM_TERMINAL=1
+		;;
+	"at386" | "hft" | "scoansi")
+		[ "$BASH_VERSION" ] && bind 'set enable-bracketed-paste off'
+		_MONORAIL_ANSI_TERMINAL=1
+		_MONORAIL_OFFSET=1
+		;;
+	"aaa" | "sun" | "wy370")
+		[ "$BASH_VERSION" ] && bind 'set enable-bracketed-paste off'
+		_MONORAIL_ANSI_TERMINAL=1
+		;;
+	Eterm | screen.*)
+		_MONORAIL_NO_UL_TERMINAL=1
+		_MONORAIL_ANSI_TERMINAL=1
+		_MONORAIL_XTERM_TERMINAL=1
+		;;
+	*)
+		_MONORAIL_ANSI_TERMINAL=1
+		_MONORAIL_XTERM_TERMINAL=1
+		# shellcheck disable=SC2027,SC2086 # shellcheck confused on globbing
+		if [ -n "$XTERM_VERSION" ] && [ "$(echo \"$XTERM_VERSION\" | cut -d'(' -f2 | cut -d')' -f1)" -gt 330 ]; then
+			_MONORAIL_TRUECOLOR_TERMINAL=1
+		fi
+		# screen and linux vt accepts truecolor control sequencies, but do not display truecolor satisfactory
+		if [ "$TERM_PROGRAM" = "GNUstep_Terminal" ]; then
+			_MONORAIL_XTERM_TERMINAL=1
+		fi
+		case $COLORTERM in
+		"" | "truecolor" | "24bit" | "rxvt-xpm")
+			if [ "$TERM" != "linux" ]; then
+				_MONORAIL_TRUECOLOR_TERMINAL=1
+			fi
+			;;
+		esac
+		case "$_MONORAIL_LANG" in
+		*.UTF-8)
+			# UTF-8 "Lower one eighth block"
+			_MONORAIL_LINE_SEGMENT=$(printf '\342\226\201')
+			_MONORAIL_ELIPSIS=$(printf '\xe2\x80\xa6')
+			:
+			;;
+		esac
+		;;
+	esac
 fi
 
 _mr_hostname=$(hostname | cut -d. -f1 | awk '{print tolower($0)}')
