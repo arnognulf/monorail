@@ -11,7 +11,6 @@ _mr_c(){
 _mr_J="$_mr_J on $_mr_hostname"
 }
 }
-[[ $BRUSH_VERSION ]]&&MONORAIL_COMPAT=1
 _mr_hostname=${_mr_hostname,,}
 unset _mr_A
 _mr_w=

@@ -47,9 +47,7 @@ const_color_cursor=21     #discard_for_all
 	setopt KSH_ARRAYS              #keep_for_zsh
 	setopt prompt_subst            #keep_for_zsh
 	_mr_hostname=${_mr_hostname:l} #keep_for_zsh
-	# brush 0.4.0 needs to run posix version
-	[[ $BRUSH_VERSION ]] && MONORAIL_COMPAT=1 #keep_for_bash
-	_mr_hostname=${_mr_hostname,,}            #keep_for_bash
+	_mr_hostname=${_mr_hostname,,} #keep_for_bash
 	# this is a rather hackish method of enabling `preexec()` on first command
 	unset glob__inside_preexec                              #keep_for_bash
 	glob__preexec_interactive_mode=                         #keep_for_bash
@@ -271,6 +269,7 @@ const_color_cursor=21     #discard_for_all
 	precmd() {
 		{
 			if [[ $glob__launched ]]; then
+				# shellcheck disable=SC2319 # here we store the $? return value, shellcheck claims we do not?
 				local var__cmd_status=$?
 				# bash line editor (ble.sh) do not like others messing with the tty
 				# enable stty echo in case some command has disabled it up

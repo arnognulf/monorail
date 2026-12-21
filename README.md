@@ -13,7 +13,6 @@ Features
 * Theme selector of pre-computed gradients and images.
 * Gradient creator command with similar syntax to css gradients.
 * Favicon like title icons for commands and folders
-* Falls back to `posix sh` version for non-bash/zsh shells and terminals lacking truecolor support.
 
 Installation
 ============
@@ -28,7 +27,7 @@ On Debian and Ubuntu based systems, these can be installed with
 
 Download monorail as follows:
 
-```
+```sh
 mkdir -p ~/.local/share
 cd ~/.local/share
 git clone https://github.com/arnognulf/monorail
@@ -39,7 +38,7 @@ Bash
 ----
 For bash, add the following line to ~/.bashrc
 
-```
+```bash
 . ~/.local/share/monorail/monorail.bash
 ```
 Open a new terminal for changes to take effect.
@@ -48,7 +47,7 @@ Zsh
 ----
 For zsh, add the following line to ~/.zshrc
 
-```
+```sh
 . ~/.local/share/monorail/monorail.zsh
 ```
 Open a new terminal for changes to take effect.
@@ -56,24 +55,38 @@ Open a new terminal for changes to take effect.
 Fish
 ----
 Create the ~/.config/fish/conf.d directory:
-```
+```fish
 mkdir -p ~/.config/fish/conf.d/
 ```
 Add the following to ~/.config/fish/conf.d/load_monorail.fish
-```
+```fish
 source ~/.local/share/monorail/monorail.fish
 ```
 Open a new terminal for changes to take effect.
 
+Brush
+----
+For brush, remove previous additions to ~/.bashrc and add the following lines to ~/.bashrc
+
+```sh
+if [[ -n $BRUSH_VERSION ]];then
+. ~/.local/share/monorail/monorail.sh
+else
+. ~/.local/share/monorail/monorail.bash
+fi
+```
+Open a new terminal for changes to take effect.
+
+
 Posix sh and Ksh
 ----------------
 Add the following to ~/.profile
-```
+```sh
 ENV="$HOME"/.shrc
 export ENV
 ```
 Add the following to ~/.shrc
-```
+```sh
 . ~/.local/share/monorail/monorail.sh
 ```
 
@@ -82,7 +95,7 @@ Log out and log in for changes to take effect.
 Yash
 ----
 Add the following to ~/.yashrc
-```
+```sh
 . ~/.local/share/monorail/monorail.sh
 ```
 Open a new terminal for changes to take effect.
@@ -102,19 +115,19 @@ The `gradient` command has a simple syntax which gives an easy translation of gr
 Arguments come in pairs, multiple pairs may be specified.
 Each pair has a percentage (1-100) and a color value in hex, eg:
 
-```
+```sh
 monorail_gradient b1e874 1  c324f5 30  00d4ff 100
 ```
 
 There is also a CSS like rgb helper to translate rgb colors to hex:
 
-```
+```sh
 monorail_gradient  $(rgb 231,67,42) 1  $(rgb 29,67,85) 42  $(rgb 16,57,163) 100
 ```
 
 
 Run `monorail_textgradient` to change prompt gradient text:
-```
+```sh
 monorail_textgradient  ffffff 1  444444 100
 ```
 
@@ -128,17 +141,17 @@ Use `monorail_image` with an image as argument to set the image as gradient.
 Changing colors
 ---------------
 Run `monorail_color` to change foreground
-```
+```sh
 monorail_color fffaf1
 ```
 
 Run `monorail_color` with a second color parameter to change background as well
-```
+```sh
 monorail_color 00cc44 000000
 ```
 
 To specify RGB colors, use the rgb() function as follows:
-```
+```sh
 monorail_color  $(rgb 231,67,42) $(rgb 16,00,163) 
 ```
 
@@ -148,14 +161,14 @@ Disabling colors
 ================
 On terminals where you want to use the built-in color setting functionality, the monorail color scheme can be disabled with:
 
-```
+```sh
 monorail_color None
 ```
 
 Note: the terminal needs to be restarted since monorail cannot restore the original color.
 
 On slow network links (ssh, mosh), prompt rendering speed can be increased by disabling gradients:
-```
+```sh
 monorail_gradient None
 ```
 
@@ -211,7 +224,7 @@ Timing statistics will not be collected for interactive commands since the exit 
 
 Declaring an interactive process:
 
-```
+```sh
 _monorail_cmd_interactive 📝 vim
 ```
 
@@ -232,7 +245,7 @@ These commands should run with low priority so they don't interfere with interac
 
 Declaring a batch command:
 
-```
+```sh
 _monorail_cmd_batch ⚒️  make
 ```
 

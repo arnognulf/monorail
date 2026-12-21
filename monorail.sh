@@ -10,12 +10,9 @@ BEL=$(printf '\007')
 US=$(printf '\037')
 unset _MONORAIL_UPDATING
 
-if [ -z "$MONORAIL_DIR" ]; then
-	MONORAIL_DIR="$HOME/.local/share/monorail"
-fi
-if [ -z "$MONORAIL_CONFIG" ]; then
-	MONORAIL_CONFIG="$HOME/.config/monorail"
-fi
+[ -z "$MONORAIL_DIR" ] && MONORAIL_DIR="$HOME/.local/share/monorail"
+[ -z "$MONORAIL_CONFIG" ] && MONORAIL_CONFIG="$HOME/.config/monorail"
+
 # some terminals cannot display UTF-8 despite locale being set
 case $TERM in
 linux | vt* | Eterm | wsvt*)
@@ -40,13 +37,6 @@ _MONORAIL_LINE_SEGMENT=_
 _MONORAIL_ELIPSIS="..."
 _MONORAIL_OFFSET=0
 
-# shellcheck disable=SC2153 # KSH_VERSION is spelled correctly
-case $KSH_VERSION in
-"Version "*93*)
-	# ksh93u+m tries to parse control sequences itself, so skip the fixup code
-	_MONORAIL_KSH93=1
-	;;
-esac
 I=0
 for SIZE in $(stty size); do
 	if [ "$I" = 0 ]; then
@@ -474,16 +464,22 @@ _MONORAIL_UPDATE() {
 	elif [ "$_MONORAIL_VT1XX_TERMINAL" ]; then
 		_MONORAIL_LINE="$_MONORAIL_LINE$ESC(B$_MONORAIL_REVERSE"
 	fi
-	if [ "$_MONORAIL_KSH93" ]; then
+	# shellcheck disable=SC2153 # KSH_VERSION is spelled correctly
+	case $KSH_VERSION in
+	"Version "*93*)
 		# ksh93u+m tries to parse control sequences itself, so skip the fixup code
 		:
-	elif [ "$_MONORAIL_ANSI_TERMINAL" ]; then
-		# shellcheck disable=SC1078,SC1079 # deliberate newline needed for line calculation
-		CURSOR_POSITION_FIXUP="${ESC}[A
+		;;
+	*)
+		if [ "$_MONORAIL_ANSI_TERMINAL" ]; then
+			# shellcheck disable=SC1078,SC1079 # deliberate newline needed for line calculation
+			CURSOR_POSITION_FIXUP="${ESC}[A
 ${ESC}["$(printf "%0$((_MONORAIL_TEXT_LEN - 3))d" "$_MONORAIL_TEXT_LEN")C
-	else
-		unset CURSOR_POSITION_FIXUP
-	fi
+		else
+			unset CURSOR_POSITION_FIXUP
+		fi
+		;;
+	esac
 	PS1="$CR$_MONORAIL_COLORS$_MONORAIL_TITLE$_MONORAIL_CURSOR$_MONORAIL_LINE$_MONORAIL_NORMAL $CURSOR_POSITION_FIXUP"
 	# shellcheck disable=SC2262 # cd needs to be aliased for ksh/bash/zsh
 	if alias cd=_MONORAIL_CD >/dev/null 2>/dev/null; then
