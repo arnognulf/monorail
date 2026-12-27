@@ -73,7 +73,7 @@ elif [ "$(command -v freebsd_wordexp 2>/dev/null)" = "freebsd_wordexp" ] ||
 	_MONORAIL_LANG=""
 	_MONORAIL_LINE_SEGMENT=_
 	_MONORAIL_ELIPSIS=...
-elif [ "$MC_TMPDIR" ];then
+elif [ "$MC_TMPDIR" ]; then
 	_MONORAIL_DUMB_TERMINAL=1
 	_MONORAIL_NORMAL="|"
 else
@@ -142,10 +142,19 @@ else
 			# For instance, VGA text console (Linux/NetBSD/FreeBSD) is normally 80x25.
 			if [ "$COLUMNS" = 80 ] || [ "$COLUMNS" = 132 ]; then
 				if [ "$LINES" = 24 ] || [ "$LINES" = 14 ]; then
-					_MONORAIL_LINE_SEGMENT=s
 					_MONORAIL_VT1XX_TERMINAL=1
+					_MONORAIL_LINE_SEGMENT=s
 					_MONORAIL_OFFSET=$((COLUMNS / 2))
 				fi
+			fi
+			# xterm can properly emulate vt100
+			if [ "$XTERM_LOCALE" ]; then
+				_MONORAIL_VT1XX_TERMINAL=1
+				_MONORAIL_OFFSET=$((COLUMNS / 2))
+				_MONORAIL_LINE_SEGMENT=s
+			else
+				# on terminals claiming to be vt100, but not capable, disable underline
+				_MONORAIL_NO_UL_TERMINAL=1
 			fi
 			;;
 		*)
