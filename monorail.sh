@@ -73,6 +73,9 @@ elif [ "$(command -v freebsd_wordexp 2>/dev/null)" = "freebsd_wordexp" ] ||
 	_MONORAIL_LANG=""
 	_MONORAIL_LINE_SEGMENT=_
 	_MONORAIL_ELIPSIS=...
+elif [ "$MC_TMPDIR" ];then
+	_MONORAIL_DUMB_TERMINAL=1
+	_MONORAIL_NORMAL="|"
 else
 	case $TERM in
 	wsvt* | linux)
