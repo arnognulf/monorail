@@ -59,11 +59,11 @@ const_color_cursor=21     #discard_for_all
 		[[ ! -t 1 ]] && return                                 #keep_for_bash
 		[[ ${COMP_POINT:-} || ${READLINE_POINT:-} ]] && return #keep_for_bash
 		# this -z cannot be removed since it would break bash-preexec (wat?)
-		if [[ -z ${glob__preexec_interactive_mode:-} ]]; then              #keep_for_bash
-			return                                                            #keep_for_bash
-		else                                                               #keep_for_bash
-			[[ 0 -eq ${BASH_SUBSHELL:-} ]] && glob__preexec_interactive_mode= #keep_for_bash
-		fi                                                                 #keep_for_bash
+		if [[ -z ${glob__preexec_interactive_mode:-} ]]; then          #keep_for_bash
+			return                                                        #keep_for_bash
+		else                                                           #keep_for_bash
+			[[ ${BASH_SUBSHELL} = 0 ]] || glob__preexec_interactive_mode= #keep_for_bash
+		fi                                                             #keep_for_bash
 
 		local var__preexec_function var__this_command var__command var__trimmed_command var__trimmed_arg="${BASH_COMMAND:-}" var__prompt_command_array IFS=$'\n;' #keep_for_bash
 		read -rd '' -a var__prompt_command_array <<<"${PROMPT_COMMAND[*]:-}"                                                                                      #keep_for_bash

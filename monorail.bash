@@ -24,7 +24,7 @@ local _mr_A=1
 if [[ -z ${_mr_w:-} ]];then
 return
 else
-[[ 0 -eq ${BASH_SUBSHELL:-} ]]&&_mr_w=
+[[ $BASH_SUBSHELL == 0 ]]||_mr_w=
 fi
 local L a l g h="${BASH_COMMAND:-}" H IFS=$'\n;'
 read -rd '' -a H <<<"${PROMPT_COMMAND[*]:-}"
