@@ -81,7 +81,7 @@ done
 for ((i=0;i<e;i++));do
 c+="%{"$'\e[48;2;'${o[$((${#o[*]}*i/$((COLUMNS+1))))]}m$'\e[38;2;'${t[$((${#t[*]}*i/$((COLUMNS+1))))]}m"%}${d[i]}"
 done
-[[ $MONORAIL_NOBAR ]]&&c+="%{"$'\e'"[0m%} "||c+="%{"$'\e'"[0;8m%}|"
+[[ $_mr_K ]]&&c+="%{"$'\e'"[0m%} "||c+="%{"$'\e'"[0;8m%}|"
 j=$(($#*$((e+1))/$((COLUMNS+1))))
 w=${o[$((${#o[*]}*i/$((COLUMNS+1))))]}
 D=${w%%;*}
@@ -435,8 +435,7 @@ done
 echo -e "\e[?25l\e[3A\r\e[K$A$s"
 }
 if [[ $TERM == xterm-256color ]];then
-[[ $TERM == xterm-kitty ]]&&MONORAIL_NOBAR=1
-[[ $ZUTTY_VERSION ]]&&MONORAIL_NOBAR=1
+[[ $ZUTTY_VERSION ]]&&_mr_K=1
 [[ $TERM_PROGRAM == vscode ]]&&MONORAIL_COMPAT=1
 elif [[ $MC_TMPDIR ]];then
 MONORAIL_COMPAT=1
@@ -445,8 +444,10 @@ case $TERM in
 xterm-color|xterm-16color)MONORAIL_COMPAT=1
 ;;
 linux|kmscon|foot|st-256color|rio|alacritty|mlterm);;
-xterm*|rxvt*)[[ $TERM =~ rxvt* ]]&&MONORAIL_NOBAR=1
-[[ $WINDOWID == 0 ]]&&MONORAIL_NOBAR=1
+xterm-kitty)_mr_K=1;;
+rxvt*)_mr_K=1
+;&
+xterm*)[[ $WINDOWID == 0 ]]&&_mr_K=1
 printf "\e[?25l\e[?7l\e[${COLUMNS}C\e]0; \a\r\e[K" >/dev/tty 2>&-
 [[ $TERM == xterm-ghostty ]]&&unalias ssh 2>/dev/null
 [[ $(tty) =~ /dev/ttyv* ]]&&MONORAIL_COMPAT=1

@@ -236,7 +236,7 @@ const_color_cursor=21     #discard_for_all
 		# This is not normally visible if your terminal supports "invisible SGR8" `^[8m`
 		# Notably PuTTY, Kitty, rxvt-unicode and zutty does not support these.
 		# In this case the horizontal bar is colored with background color.
-		[[ $MONORAIL_NOBAR ]] && var__monorail_text_formatted+="@PROMPT_PREHIDE@"$'\e'"[0m@PROMPT_POSTHIDE@ " || var__monorail_text_formatted+="@PROMPT_PREHIDE@"$'\e'"[0;8m@PROMPT_POSTHIDE@|"
+		[[ $glob__nobar ]] && var__monorail_text_formatted+="@PROMPT_PREHIDE@"$'\e'"[0m@PROMPT_POSTHIDE@ " || var__monorail_text_formatted+="@PROMPT_PREHIDE@"$'\e'"[0;8m@PROMPT_POSTHIDE@|"
 		j=$(($# * $((var__monorail_text_array_len + 1)) / $((COLUMNS + 1))))
 		var__rgb_cur_color=${!j}                                                                  #keep_for_bash
 		var__rgb_cur_color=${var__prompt_lut[$((${#var__prompt_lut[*]} * i / $((COLUMNS + 1))))]} #keep_for_zsh
@@ -689,12 +689,10 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 		echo -e "\e[?25l\e[3A\r\e[K$var__spaces$var__answer"
 	}
 	if [[ $TERM = xterm-256color ]]; then
-		[[ $TERM = xterm-kitty ]] && MONORAIL_NOBAR=1
 		# zutty (vterm) doesn't handle background color, nor hidden text.
 		# thus the horizontal bar  "|" gets visible
-		[[ $ZUTTY_VERSION ]] && MONORAIL_NOBAR=1
+		[[ $ZUTTY_VERSION ]] && glob__nobar=1
 		# vscode does not support disabling line wrapping
-		#
 		[[ $TERM_PROGRAM = vscode ]] && MONORAIL_COMPAT=1
 	elif [[ $MC_TMPDIR ]]; then
 		MONORAIL_COMPAT=1
@@ -704,10 +702,14 @@ $var__monorail_text_formatted@PROMPT_PREHIDE@"$'\r\e['$((${#var__monorail_text} 
 			MONORAIL_COMPAT=1
 			;;
 		linux | kmscon | foot | st-256color | rio | alacritty | mlterm) ;;
-		xterm* | rxvt*)
-			[[ $TERM =~ rxvt* ]] && MONORAIL_NOBAR=1
+		xterm-kitty) glob__nobar=1 ;;
+		rxvt*)
+			glob__nobar=1
+			# fall-through
+			;&
+		xterm*)
 			# cool-retro-term does not hide the bar
-			[[ $WINDOWID = 0 ]] && MONORAIL_NOBAR=1
+			[[ $WINDOWID = 0 ]] && glob__nobar=1
 			# shellcheck disable=SC2059 # use variables in printf string to make code more compact
 			printf "\e[?25l\e[?7l\e[${COLUMNS}C\e]0; \a\r\e[K" >/dev/tty 2>&-
 			# ghostty adds a ssh function which causes parsing error since monorail adds an ssh alias

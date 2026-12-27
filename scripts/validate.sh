@@ -73,6 +73,7 @@ cat "$SRC" |
 		-e 's/glob__sanitized/_mr_H/g' \
 		-e s'/glob__initial_preexec_workaround/_mr_I/g' \
 		-e 's/glob__title/_mr_J/g' \
+		-e 's/glob__nobar/_mr_K/g' \
 		-e 's/var__this_command/a/g' \
 		-e 's/var__time/b/g' \
 		-e 's/var__monorail_text_formatted/c/g' \
@@ -199,6 +200,7 @@ cat "$SRC" |
 		-e 's/glob__sanitized/_mr_H/g' \
 		-e s'/glob__initial_preexec_workaround/_mr_I/g' \
 		-e 's/glob__title/_mr_J/g' \
+		-e 's/glob__nobar/_mr_K/g' \
 		-e 's/var__this_command/a/g' \
 		-e 's/var__time/b/g' \
 		-e 's/var__monorail_text_formatted/c/g' \
