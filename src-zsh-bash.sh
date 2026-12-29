@@ -465,7 +465,7 @@ monorail: warning: Monorail was not found in $MONORAIL_DIR.
 				glob__colors=()
 				# shellcheck disable=SC1007,SC1007 # '' is strictly not needed to specify empty string and increases code size
 
-				local i=0 var__monorail_line= var__monorail_title_formatted= var__hex_cursor_color var__monorail_text_formatted=
+				local i=0 var__prompt_text_lut= var__monorail_line= var__monorail_title_formatted= var__hex_cursor_color var__monorail_text_formatted=
 				# here _monorail_gradient _monorail_textgradient _monorail_colors are called
 				# shellcheck source=scripts/dummy.conf
 				. "$MONORAIL_CONFIG/colors-$_mr_hostname".conf

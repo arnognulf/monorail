@@ -78,13 +78,7 @@ elif [ "$MC_TMPDIR" ]; then
 	_MONORAIL_NORMAL="|"
 else
 	case $TERM in
-	wsvt* | linux)
-		# disable underline for terminals that does not handle them well
-		_MONORAIL_NO_UL_TERMINAL=1
-		_MONORAIL_ANSI_TERMINAL=1
-		;;
-	"ansi") _MONORAIL_ANSI_TERMINAL=1 ;;
-	"vt"???)
+	wsvt* | linux | ansi | vt???)
 		[ "$BASH_VERSION" ] && bind 'set enable-bracketed-paste off'
 		_MONORAIL_ANSI_TERMINAL=1
 		# terminal size detection needs further work on zsh and ksh
@@ -152,12 +146,9 @@ else
 				_MONORAIL_VT1XX_TERMINAL=1
 				_MONORAIL_OFFSET=$((COLUMNS / 2))
 				_MONORAIL_LINE_SEGMENT=s
-			else
-				# on terminals claiming to be vt100, but not capable, disable underline
-				_MONORAIL_NO_UL_TERMINAL=1
 			fi
 			;;
-		*)
+		vt*)
 			# On vt220, we can use underline which is widely supported.
 			# For instance, systemd (Linux) sets serial terminals to "vt220" for compatibility.
 			_MONORAIL_LINE_SEGMENT=" "
@@ -219,7 +210,6 @@ else
 		_MONORAIL_ANSI_TERMINAL=1
 		;;
 	Eterm | screen.*)
-		_MONORAIL_NO_UL_TERMINAL=1
 		_MONORAIL_ANSI_TERMINAL=1
 		_MONORAIL_XTERM_TERMINAL=1
 		;;
@@ -230,10 +220,10 @@ else
 		if [ -n "$XTERM_VERSION" ] && [ "$(echo \"$XTERM_VERSION\" | cut -d'(' -f2 | cut -d')' -f1)" -gt 330 ]; then
 			_MONORAIL_TRUECOLOR_TERMINAL=1
 		fi
-		# screen and linux vt accepts truecolor control sequencies, but do not display truecolor satisfactory
 		if [ "$TERM_PROGRAM" = "GNUstep_Terminal" ]; then
 			_MONORAIL_XTERM_TERMINAL=1
 		fi
+		# screen and linux vt accepts truecolor control sequencies, but do not display truecolor satisfactory
 		case $COLORTERM in
 		"" | "truecolor" | "24bit" | "rxvt-xpm")
 			if [ "$TERM" != "linux" ]; then
@@ -287,10 +277,10 @@ ${_MONORAIL_ESC}["$(printf "%0$((_MONORAIL_TEXT_LEN - 3))d" "$_MONORAIL_TEXT_LEN
 		_MONORAIL_LINE="$_MONORAIL_ESC(0${_MONORAIL_ESC}#5$_MONORAIL_LINE${_MONORAIL_ESC}(B${_MONORAIL_ESC}#6
 $_MONORAIL_REVERSE$_MONORAIL_TEXT$_MONORAIL_NORMAL "
 	elif [ "$_MONORAIL_ANSI_TERMINAL" ]; then
-		if [ "$_MONORAIL_NO_UL_TERMINAL" ]; then
-			_MONORAIL_LINE="$_MONORAIL_LINE${_MONORAIL_ESC}[0m$_MONORAIL_REVERSE$_MONORAIL_TEXT$_MONORAIL_NORMAL "
-		else
+		if [ "$_MONORAIL_LINE_SEGMENT" = " " ]; then
 			_MONORAIL_LINE="${_MONORAIL_ESC}[4m$_MONORAIL_LINE${_MONORAIL_ESC}[0m$_MONORAIL_REVERSE$_MONORAIL_TEXT$_MONORAIL_NORMAL "
+		else
+			_MONORAIL_LINE="$_MONORAIL_LINE${_MONORAIL_ESC}[0m$_MONORAIL_REVERSE$_MONORAIL_TEXT$_MONORAIL_NORMAL "
 		fi
 	else
 		_MONORAIL_LINE="$_MONORAIL_LINE

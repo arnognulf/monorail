@@ -354,7 +354,7 @@ monorail: warning: Monorail was not found in $MONORAIL_DIR.
 fi
 }
 _mr_e=()
-local i=0 v= p= r c=
+local i=0 t= v= p= r c=
 . "$MONORAIL_CONFIG/colors-$_mr_hostname".conf
 [[ -z $c || $TERM == linux ]]&&{
 v=$'\e[0m'
